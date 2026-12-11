@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="heravia-cyan" x1="10" y1="8" x2="38" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67D5E8"/>
+      <stop offset="100%" stop-color="#1E9EC9"/>
+    </linearGradient>
+    <linearGradient id="heravia-violet" x1="54" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B95F6"/>
+      <stop offset="100%" stop-color="#634EE8"/>
+    </linearGradient>
+    <linearGradient id="heravia-core" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDF6FF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#B9C4FF" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <!-- Left glass wing (Cyan Mist) -->
+  <path d="M12 10C26 9 39 18 42 32C39 46 26 55 12 54C10 40 16 32 16 32C16 32 10 24 12 10Z"
+        fill="url(#heravia-cyan)" stroke="#BCEEFF" stroke-opacity="0.65" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Right glass wing (Ice Violet) -->
+  <path d="M52 10C38 9 25 18 22 32C25 46 38 55 52 54C54 40 48 32 48 32C48 32 54 24 52 10Z"
+        fill="url(#heravia-violet)" fill-opacity="0.88" stroke="#D5D2FF" stroke-opacity="0.65" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Overlapping central glass lens -->
+  <path d="M32 16C37.5 21.5 40 26.8 40 32C40 37.2 37.5 42.5 32 48C26.5 42.5 24 37.2 24 32C24 26.8 26.5 21.5 32 16Z"
+        fill="url(#heravia-core)" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,203 @@
+/* ============================================================
+   Heravia Design System — CSS Custom Properties (Tokens)
+   v2: Canvas-dominant desktop experience + smooth theme interpolation
+   ============================================================ */
+
+/* Native CSS color interpolation for smooth gradient & surface transitions */
+@property --h-bg-primary         { syntax: '<color>'; inherits: true; initial-value: #0A0B0F; }
+@property --h-bg-secondary       { syntax: '<color>'; inherits: true; initial-value: #0E1016; }
+@property --h-bg-ambient-1       { syntax: '<color>'; inherits: true; initial-value: #1A1D2E; }
+@property --h-bg-ambient-2       { syntax: '<color>'; inherits: true; initial-value: #121822; }
+@property --h-accent-primary     { syntax: '<color>'; inherits: true; initial-value: #8B95F6; }
+@property --h-accent-secondary   { syntax: '<color>'; inherits: true; initial-value: #67D5E8; }
+@property --h-accent-glow        { syntax: '<color>'; inherits: true; initial-value: rgba(139, 149, 246, 0.12); }
+@property --h-accent-glow-cyan   { syntax: '<color>'; inherits: true; initial-value: rgba(103, 213, 232, 0.09); }
+@property --h-text-primary       { syntax: '<color>'; inherits: true; initial-value: #F3F4F6; }
+@property --h-text-secondary     { syntax: '<color>'; inherits: true; initial-value: #A6AFBD; }
+@property --h-text-muted         { syntax: '<color>'; inherits: true; initial-value: #848E9F; }
+@property --h-glass-surface      { syntax: '<color>'; inherits: true; initial-value: rgba(20, 23, 32, 0.56); }
+@property --h-glass-elevated     { syntax: '<color>'; inherits: true; initial-value: rgba(30, 34, 46, 0.48); }
+@property --h-glass-border       { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.08); }
+@property --h-glass-border-hover { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.16); }
+@property --h-drawer-surface     { syntax: '<color>'; inherits: true; initial-value: rgba(20, 23, 32, 0.78); }
+@property --h-backdrop           { syntax: '<color>'; inherits: true; initial-value: rgba(6, 8, 13, 0.55); }
+@property --h-control-bg         { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.04); }
+@property --h-control-hover      { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.08); }
+
+:root {
+  /* ── Color Palette ── */
+  --h-bg-primary:        #0A0B0F;
+  --h-bg-secondary:      #0E1016;
+  --h-bg-ambient-1:      #1A1D2E;
+  --h-bg-ambient-2:      #121822;
+
+  --h-accent-primary:    #8B95F6;   /* Ice Violet */
+  --h-accent-deep:       #6E7BF2;   /* Deeper violet */
+  --h-accent-secondary:  #67D5E8;   /* Cyan Mist */
+  --h-accent-primary-muted: rgba(139, 149, 246, 0.14);
+  --h-accent-secondary-muted: rgba(103, 213, 232, 0.10);
+  --h-accent-glow:       rgba(139, 149, 246, 0.12);
+  --h-accent-glow-cyan:  rgba(103, 213, 232, 0.09);
+
+  --h-text-primary:      #F3F4F6;
+  --h-text-secondary:    #A6AFBD;
+  --h-text-muted:        #848E9F;   /* >= 4.5:1 WCAG AA on #0A0B0F / #141720 */
+  --h-text-inverse:      #0A0B0F;
+
+  --h-success:           #34D399;
+  --h-warning:           #FBBF24;
+  --h-error:             #F87171;
+
+  /* ── Glassmorphism & Controls ── */
+  --h-glass-surface:          rgba(20, 23, 32, 0.56);
+  --h-glass-elevated:         rgba(30, 34, 46, 0.48);
+  --h-drawer-surface:         rgba(20, 23, 32, 0.78);
+  --h-backdrop:               rgba(6, 8, 13, 0.55);
+  --h-control-bg:             rgba(255, 255, 255, 0.04);
+  --h-control-hover:          rgba(255, 255, 255, 0.08);
+  --h-glass-border:           rgba(255, 255, 255, 0.08);
+  --h-glass-border-hover:     rgba(255, 255, 255, 0.16);
+  --h-glass-blur:             12px;
+  --h-glass-blur-floating:    22px;
+  --h-glass-saturate:         saturate(145%);
+  --h-glass-inset-highlight:  inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --h-glass-shadow:           0 4px 24px rgba(0, 0, 0, 0.22);
+  --h-glass-shadow-elevated:  0 8px 40px rgba(0, 0, 0, 0.35);
+
+  /* ── Typography ── */
+  --h-font-family:       'Inter', system-ui, -apple-system, sans-serif;
+  --h-font-mono:         'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+  --h-fs-xs:             0.75rem;
+  --h-fs-sm:             0.8125rem;
+  --h-fs-base:           0.9375rem;
+  --h-fs-md:             1.0625rem;
+  --h-fs-lg:             1.25rem;
+  --h-fs-xl:             1.5rem;
+  --h-fs-2xl:            2rem;
+  --h-fs-3xl:            2.75rem;
+
+  --h-fw-normal:         400;
+  --h-fw-medium:         500;
+  --h-fw-semibold:       600;
+  --h-fw-bold:           700;
+
+  --h-lh-tight:          1.2;
+  --h-lh-base:           1.6;
+  --h-lh-relaxed:        1.75;
+
+  --h-tracking-tight:    -0.025em;
+  --h-tracking-normal:   0;
+  --h-tracking-wide:     0.025em;
+
+  /* ── Spacing ── */
+  --h-space-1:  0.25rem;
+  --h-space-2:  0.5rem;
+  --h-space-3:  0.75rem;
+  --h-space-4:  1rem;
+  --h-space-5:  1.25rem;
+  --h-space-6:  1.5rem;
+  --h-space-8:  2rem;
+  --h-space-10: 2.5rem;
+  --h-space-12: 3rem;
+  --h-space-16: 4rem;
+  --h-space-20: 5rem;
+  --h-space-24: 6rem;
+
+  /* ── Radii ── */
+  --h-radius-sm:    6px;
+  --h-radius-md:    10px;
+  --h-radius-lg:    14px;
+  --h-radius-xl:    20px;
+  --h-radius-2xl:   28px;
+  --h-radius-full:  9999px;
+
+  /* ── Transitions ── */
+  --h-ease:           cubic-bezier(0.2, 0.9, 0.2, 1);
+  --h-ease-out:       cubic-bezier(0.0, 0.0, 0.2, 1);
+  --h-theme-ease:     cubic-bezier(0.22, 1, 0.36, 1);
+  --h-duration-fast:  150ms;
+  --h-duration:       220ms;
+  --h-duration-slow:  280ms;
+  --h-theme-duration: 320ms;
+
+  /* ── Layout ── */
+  --h-canvas-max:        790px;
+  --h-composer-max:      780px;
+  --h-drawer-width:      310px;
+  --h-topbar-height:     56px;
+
+  /* ── Z-index ── */
+  --h-z-topbar:     100;
+  --h-z-composer:   120;
+  --h-z-overlay:    200;
+  --h-z-drawer:     250;
+  --h-z-modal:      300;
+  --h-z-filter:     310;
+  --h-z-tooltip:    400;
+}
+
+/* ── Light Theme ── */
+[data-theme="light"] {
+  --h-bg-primary:        #F7F8FC;
+  --h-bg-secondary:      #FFFFFF;
+  --h-bg-ambient-1:      #EAEFF8;
+  --h-bg-ambient-2:      #E5ECF4;
+
+  --h-accent-primary:    #5558E6;
+  --h-accent-deep:       #4338CA;
+  --h-accent-secondary:  #0284C7;
+  --h-accent-primary-muted: rgba(85, 88, 230, 0.10);
+  --h-accent-secondary-muted: rgba(2, 132, 199, 0.08);
+  --h-accent-glow:       rgba(85, 88, 230, 0.08);
+  --h-accent-glow-cyan:  rgba(2, 132, 199, 0.06);
+
+  --h-text-primary:      #111827;
+  --h-text-secondary:    #374151;
+  --h-text-muted:        #5B6472;   /* >= 5.7:1 WCAG AA on white */
+  --h-text-inverse:      #F3F4F6;
+
+  --h-glass-surface:          rgba(255, 255, 255, 0.78);
+  --h-glass-elevated:         rgba(255, 255, 255, 0.88);
+  --h-drawer-surface:         rgba(255, 255, 255, 0.90);
+  --h-backdrop:               rgba(15, 23, 42, 0.24);
+  --h-control-bg:             rgba(15, 23, 42, 0.04);
+  --h-control-hover:          rgba(15, 23, 42, 0.08);
+  --h-glass-border:           rgba(15, 23, 42, 0.08);
+  --h-glass-border-hover:     rgba(15, 23, 42, 0.16);
+  --h-glass-inset-highlight:  inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --h-glass-shadow:           0 4px 24px rgba(15, 23, 42, 0.05);
+  --h-glass-shadow-elevated:  0 8px 40px rgba(15, 23, 42, 0.09);
+}
+
+/* ── Minimal Graphics Fallback ── */
+[data-graphics="minimal"] {
+  --h-glass-surface:       rgba(20, 23, 32, 0.94);
+  --h-glass-elevated:      rgba(28, 32, 44, 0.96);
+  --h-drawer-surface:      rgba(18, 21, 30, 0.98);
+  --h-glass-blur:          0px;
+  --h-glass-blur-floating: 0px;
+  --h-glass-saturate:      none;
+}
+[data-graphics="minimal"][data-theme="light"] {
+  --h-glass-surface:       rgba(255, 255, 255, 0.96);
+  --h-glass-elevated:      rgba(248, 249, 252, 0.98);
+  --h-drawer-surface:      rgba(255, 255, 255, 0.98);
+}
+
+/* ── Reduced Transparency ── */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --h-glass-surface:       rgba(20, 23, 32, 0.96);
+    --h-glass-elevated:      rgba(28, 32, 44, 0.98);
+    --h-drawer-surface:      rgba(18, 21, 30, 0.98);
+    --h-glass-blur:          0px;
+    --h-glass-blur-floating: 0px;
+    --h-glass-saturate:      none;
+  }
+  [data-theme="light"] {
+    --h-glass-surface:       rgba(255, 255, 255, 0.98);
+    --h-glass-elevated:      rgba(248, 249, 252, 0.98);
+    --h-drawer-surface:      rgba(255, 255, 255, 0.99);
+  }
+}

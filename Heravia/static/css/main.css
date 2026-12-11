@@ -1,0 +1,208 @@
+/* ============================================================
+   Heravia — Global Styles & Reset
+   v2: Full-width ambient canvas, smooth theme transition
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ── Reset ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--h-font-family);
+  font-size: var(--h-fs-base);
+  font-weight: var(--h-fw-normal);
+  line-height: var(--h-lh-base);
+  color: var(--h-text-primary);
+  background-color: var(--h-bg-primary);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, var(--h-bg-ambient-1), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 85% 100%, var(--h-bg-ambient-2), transparent 70%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Synchronized smooth theme transition applied only during active theme toggle */
+html.h-theme-transition,
+html.h-theme-transition body,
+html.h-theme-transition .h-ambient,
+html.h-theme-transition .h-ambient__orb,
+html.h-theme-transition .h-topbar,
+html.h-theme-transition .h-topbar__btn,
+html.h-theme-transition .h-topbar__engine,
+html.h-theme-transition .h-topbar__engine-opt,
+html.h-theme-transition .h-topbar__new,
+html.h-theme-transition .h-topbar__profile,
+html.h-theme-transition .h-drawer,
+html.h-theme-transition .h-drawer-backdrop,
+html.h-theme-transition .h-drawer__header,
+html.h-theme-transition .h-drawer__new,
+html.h-theme-transition .h-drawer__search-input,
+html.h-theme-transition .h-drawer__item,
+html.h-theme-transition .h-drawer__footer,
+html.h-theme-transition .h-chip,
+html.h-theme-transition .h-composer,
+html.h-theme-transition .h-composer-mask,
+html.h-theme-transition .h-composer__filter-trigger,
+html.h-theme-transition .h-composer__textarea,
+html.h-theme-transition .h-filter-sheet__panel,
+html.h-theme-transition .h-settings-popover__panel,
+html.h-theme-transition .h-settings-popover__item,
+html.h-theme-transition .h-card,
+html.h-theme-transition .h-card__icon,
+html.h-theme-transition .h-user-prompt__bubble,
+html.h-theme-transition .h-tag,
+html.h-theme-transition .h-pill,
+html.h-theme-transition .h-landing__greeting,
+html.h-theme-transition .h-landing__tagline,
+html.h-theme-transition .h-ai-response,
+html.h-theme-transition .h-ai-response__text,
+html.h-theme-transition svg {
+  transition:
+    --h-bg-primary var(--h-theme-duration) var(--h-theme-ease),
+    --h-bg-ambient-1 var(--h-theme-duration) var(--h-theme-ease),
+    --h-bg-ambient-2 var(--h-theme-duration) var(--h-theme-ease),
+    --h-accent-primary var(--h-theme-duration) var(--h-theme-ease),
+    --h-accent-secondary var(--h-theme-duration) var(--h-theme-ease),
+    --h-accent-glow var(--h-theme-duration) var(--h-theme-ease),
+    --h-accent-glow-cyan var(--h-theme-duration) var(--h-theme-ease),
+    --h-glass-surface var(--h-theme-duration) var(--h-theme-ease),
+    --h-glass-elevated var(--h-theme-duration) var(--h-theme-ease),
+    --h-drawer-surface var(--h-theme-duration) var(--h-theme-ease),
+    --h-control-bg var(--h-theme-duration) var(--h-theme-ease),
+    --h-glass-border var(--h-theme-duration) var(--h-theme-ease),
+    background-color var(--h-theme-duration) var(--h-theme-ease),
+    color var(--h-theme-duration) var(--h-theme-ease),
+    border-color var(--h-theme-duration) var(--h-theme-ease),
+    box-shadow var(--h-theme-duration) var(--h-theme-ease),
+    fill var(--h-theme-duration) var(--h-theme-ease),
+    stroke var(--h-theme-duration) var(--h-theme-ease);
+}
+
+/* ── Full-screen ambient background ── */
+.h-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.h-ambient__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+}
+.h-ambient__orb--violet {
+  width: 55vw;
+  height: 55vw;
+  max-width: 720px;
+  max-height: 720px;
+  top: -18%;
+  left: -8%;
+  background: radial-gradient(circle, var(--h-accent-glow) 0%, transparent 70%);
+}
+.h-ambient__orb--cyan {
+  width: 45vw;
+  height: 45vw;
+  max-width: 600px;
+  max-height: 600px;
+  bottom: -15%;
+  right: -5%;
+  background: radial-gradient(circle, var(--h-accent-glow-cyan) 0%, transparent 70%);
+}
+[data-graphics="minimal"] .h-ambient__orb {
+  display: none;
+}
+
+/* ── Typography ── */
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: var(--h-tracking-tight);
+  line-height: var(--h-lh-tight);
+  font-weight: var(--h-fw-semibold);
+}
+h1 { font-size: var(--h-fs-2xl); }
+h2 { font-size: var(--h-fs-xl); }
+h3 { font-size: var(--h-fs-lg); }
+p  { line-height: var(--h-lh-base); }
+
+a {
+  color: var(--h-accent-primary);
+  text-decoration: none;
+  transition: color var(--h-duration) var(--h-ease);
+}
+a:hover { color: var(--h-accent-secondary); }
+
+/* ── Focus ── */
+:focus-visible {
+  outline: 2px solid var(--h-accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--h-radius-sm);
+}
+
+/* ── Selection ── */
+::selection {
+  background: var(--h-accent-primary-muted);
+  color: var(--h-text-primary);
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--h-glass-border-hover);
+  border-radius: var(--h-radius-full);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--h-text-muted); }
+
+/* ── App Shell ── */
+.h-app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Utilities ── */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ── Loading shimmer ── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.h-skeleton {
+  background: linear-gradient(90deg,
+    var(--h-glass-surface) 25%,
+    var(--h-glass-elevated) 50%,
+    var(--h-glass-surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: var(--h-radius-md);
+}
