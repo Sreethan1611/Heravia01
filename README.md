@@ -17,9 +17,71 @@ Motivation
 Finding the right tool can be overwhelming due to the rapid growth of the AI space. Heravia was developed to help developers, students, and creators find specialized APIs, coding tools, or AI art platforms in minutes rather than hours.
 
 Tech Stack
-Backend: Python + Flask
-Frontend: HTML, CSS, JSON, Javascript
-APIs: GroqAI API + Serper Search API
+Backend: Python + Flask (threaded SSE streaming + parallel model fan-out)
+Frontend: HTML, CSS, JSON, Vanilla Javascript
+APIs: GroqAI API + Google Gemini API (optional draft slot) + Serper Search API
+
+API Endpoints & SSE Contract
+- `GET /`, `POST /`: Standard HTML interface and no-JS synchronous fallback.
+- `POST /api/discover`: Streaming Server-Sent Events (`text/event-stream`) endpoint accepting JSON or form parameters:
+  - `question` (required string, 1-500 chars)
+  - `engine` (`"deep"` or `"fast"`, default `"deep"`)
+  - `filters` (array or comma-separated list of `"free"`, `"opensource"`, `"api"`)
+  - `category` (optional: `""`, `"Coding"`, `"Writing"`, `"Image & Video"`, `"Research"`, `"Productivity"`)
+- Emitted SSE event stages:
+  - `deep` mode: `searching` -> `drafting` (parallel 3-model fan-out with per-model progress `completed`/`total`) -> `fusing` (strict structured JSON fusion + URL grounding) -> `done` (or `error`)
+  - `fast` mode: `searching` -> `drafting` (single fast model) -> `done` (or `error`)
+  - `searching` and `done` events include `effective_query`, `rewritten`, and `timings.t_rewrite_ms` when multi-turn context triggers follow-up query rewriting.
+  - `done` events also include structured card fields inside `snippets` and normalized `followups` suggestions (2-3 pills, backfilling static fallbacks `"Compare top 2"`, `"Filter to free tier"`, `"Show API docs"` when model follow-ups are sparse or in `fast` mode).
+  - UI controls support one-click follow-up chip submission, 2-3 tool side-by-side comparison (`Open-Source`, `API`, `Pricing`, `Best For`, `Pros`/`Cons`), and keyboard `Escape` overlay dismissal in priority order (drawer -> filter/settings -> comparison strip -> active stream abort).
+  - Cache hits emit a `done` event immediately with `"cached": true`, `followups`, and `timings`.
+- Shareable URL State & One-Click Recovery (`GET /`):
+  - Bi-directional query parameter sync (`q`, `engine`, `filters`, `category`) with strict server/client whitelisting, control prefilling when `q` is empty, single-execution SSR hydration on load (`no duplicate /api/discover`), URL `?engine=` precedence over `localStorage`, `history.pushState` on searches, `history.replaceState` on control edits or malformed param normalization, and `popstate` Back/Forward replay/landing restoration.
+  - `.h-empty` and `.h-error-banner` include one-click `Retry` and deterministic `Broaden filters` recovery actions (strict step-down order: `opensource` -> `api` -> `free` -> `category` -> `fast` to `deep`, hidden once fully broadened), working via both async SSE and no-JS form fallbacks.
+- Swappable Persistence, Named Collections & Export (`Heravia/storage.py`):
+  - `StorageBackend` Protocol + `SQLiteStorage` (`WAL` mode, foreign keys, parameterized SQL, throttled TTL cleanup) backing multi-turn sessions and named tool collections.
+  - Anonymous `heravia_uid` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` when HTTPS or `HERAVIA_COOKIE_SECURE=1`) enforces strict `owner_id` IDOR isolation across all conversations, collections, and exports.
+  - Collections API:
+    - `GET /api/collections` — list caller's collections and tools
+    - `POST /api/collections` — create collection (max 60 chars)
+    - `PATCH /api/collections/<id>` — rename owned collection
+    - `DELETE /api/collections/<id>` — delete owned collection and items
+    - `POST /api/collections/<id>/items` — idempotently add/upsert tool (`UNIQUE(collection_id, canonical_url)`)
+    - `DELETE /api/collections/<id>/items/<item_id>` — remove tool from collection
+    - `POST /api/collections/migrate-bookmarks` — idempotent first-load migration from `"heravia-bookmarks"` in `localStorage` into `"Saved Tools"`
+  - Export API:
+    - `GET /api/export/<id>?format=md|json` (optional `type=collection|session`) — returns downloadable escaped Markdown or structured JSON for any caller-owned collection or persisted session.
+
+Environment Variables (`.env` supported automatically at startup; never commit real keys)
+- `SERPER_API_KEY`: `<your-serper-api-key>` (required for web search).
+- `GROQ_AI_API`: `<your-groq-api-key>` (required for Groq rewrite, draft, and fusion calls).
+- `GEMINI_API_KEY`: `<your-gemini-api-key>` (optional; when set, powers parallel third draft via `x-goog-api-key` with automatic fallback to `HERAVIA_DRAFT_SMALL_MODEL`).
+- `FLASK_SECRET_KEY`: `<random-session-secret>` (Flask session signing secret).
+- `HERAVIA_REWRITE_MODEL`: Follow-up query rewrite model (default: `openai/gpt-oss-20b`).
+- `HERAVIA_FAST_MODEL`: Fast engine model (default: `openai/gpt-oss-20b`).
+- `HERAVIA_DRAFT_SMALL_MODEL`: Small parallel draft & Gemini-fallback model (default: `openai/gpt-oss-20b`).
+- `HERAVIA_DRAFT_LARGE_MODEL`: Large parallel draft model (default: `openai/gpt-oss-120b`).
+- `HERAVIA_FUSE_MODEL`: Structured JSON fusion model (default: `openai/gpt-oss-120b`; uses strict `json_schema` on `openai/gpt-oss-*`).
+- `HERAVIA_FUSE_REASONING_EFFORT`: Reasoning effort for GPT-OSS fusion (`low`, `medium`, `high`; default: `low`).
+- `HERAVIA_FUSE_MAX_TOKENS`: `max_completion_tokens` for GPT-OSS fusion (default: `2048`).
+- `HERAVIA_GEMINI_MODEL`: Gemini model used when `GEMINI_API_KEY` is configured (default: `gemini-2.5-flash`).
+- `HERAVIA_SERPER_TIMEOUT`: Serper request timeout in seconds (default: `12.0`).
+- `HERAVIA_GROQ_TIMEOUT`: Per-call LLM timeout and parallel fan-out deadline in seconds (default: `15.0`).
+- `HERAVIA_REWRITE_TIMEOUT`: Fast follow-up query rewrite timeout in seconds (default: `4.0`).
+- `HERAVIA_MAX_CONTEXT_TOKENS`: Approximate token cap for multi-turn conversation summary injection (default: `500`).
+- `HERAVIA_MAX_CACHE_ENTRIES`: Maximum cached queries kept in LRU+TTL memory cache (default: `128`).
+- `HERAVIA_DB_PATH`: SQLite database file path (default: `Heravia/data/heravia.db`; set `:memory:` in isolated unit tests).
+- `HERAVIA_SESSION_TTL_DAYS`: Conversation session expiration TTL in days (default: `14`).
+- `HERAVIA_COOKIE_SECURE`: Set `1` in production behind HTTPS proxies to force `Secure` on the anonymous `heravia_uid` cookie (default: `0`; also auto-enabled when `request.is_secure` is true).
+
+Production Gunicorn Recommendation
+Because `POST /api/discover` streams long-lived Server-Sent Events responses, sync Gunicorn workers bind one worker process per active stream. In production, configure threaded workers (preserving `.replit` defaults where needed):
+`gunicorn --worker-class gthread --threads 8 --bind 0.0.0.0:5000 main:app`
+
+Running Tests
+Run the mocked deterministic unit test suite across all Phases 1-6 (no live API keys or dev DB writes required):
+`python -m unittest discover -s tests -v`
+(Also compatible with `pytest tests/`.)
 
 Development:
 Short weekend coding sessions were used to create Heravia while juggling university entrance preparation and long school hours.

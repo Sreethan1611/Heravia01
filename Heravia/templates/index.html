@@ -95,6 +95,14 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
                     <span>Send feedback</span>
                 </a>
+                <div class="h-settings-popover__export" id="settingsExportGroup" {% if not turns %}hidden{% endif %}>
+                    <div class="h-settings-popover__divider"></div>
+                    <div class="h-settings-popover__export-label">Export Session</div>
+                    <div class="h-settings-popover__export-row">
+                        <a class="h-settings-popover__export-btn" id="settingsExportMd" href="{{ ('/api/export/' ~ active_sid ~ '?type=session&format=md') if (turns and active_sid) else '#' }}" download>Markdown</a>
+                        <a class="h-settings-popover__export-btn" id="settingsExportJson" href="{{ ('/api/export/' ~ active_sid ~ '?type=session&format=json') if (turns and active_sid) else '#' }}" download>JSON</a>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -126,8 +134,15 @@
             <div class="h-drawer__body">
                 <div class="h-drawer__section-head">
                     <span class="h-drawer__section-label">Recent</span>
-                    {% if history %}<span class="h-drawer__section-count">{{ history|length }}</span>{% endif %}
+                    <div class="h-drawer__section-actions">
+                        <span class="h-drawer__section-count" id="recentCount">{{ history|length if history else '' }}</span>
+                        <div class="h-drawer__export-group" id="drawerSessionExport" {% if not turns %}hidden{% endif %}>
+                            <a class="h-drawer__mini-btn" id="drawerExportMd" href="{{ ('/api/export/' ~ active_sid ~ '?type=session&format=md') if (turns and active_sid) else '#' }}" download aria-label="Export session as Markdown" title="Export session as Markdown">MD</a>
+                            <a class="h-drawer__mini-btn" id="drawerExportJson" href="{{ ('/api/export/' ~ active_sid ~ '?type=session&format=json') if (turns and active_sid) else '#' }}" download aria-label="Export session as JSON" title="Export session as JSON">JSON</a>
+                        </div>
+                    </div>
                 </div>
+                <div id="drawerRecent">
                 {% if history %}
                     {% for item in history %}
                     <button class="h-drawer__item {% if item.active %}active{% endif %}" type="button" data-query="{{ item.query }}" title="{{ item.query }}">
@@ -138,13 +153,22 @@
                 {% else %}
                     <div class="h-drawer__empty">No recent searches</div>
                 {% endif %}
+                </div>
 
                 <div class="h-drawer__section-head">
-                    <span class="h-drawer__section-label">Saved Tools</span>
-                    <span class="h-drawer__section-count" id="savedCount"></span>
+                    <span class="h-drawer__section-label">Collections</span>
+                    <div class="h-drawer__section-actions">
+                        <span class="h-drawer__section-count" id="savedCount"></span>
+                        <button class="h-drawer__mini-btn h-drawer__mini-btn--accent" type="button" id="newCollectionTrigger" aria-label="Create new collection" aria-expanded="false" aria-controls="createCollectionForm">+ New</button>
+                    </div>
                 </div>
-                <div id="drawerSaved">
-                    <div class="h-drawer__empty">No saved tools yet</div>
+                <form class="h-drawer__inline-form" id="createCollectionForm" hidden>
+                    <input class="h-drawer__inline-input" id="newCollectionInput" type="text" maxlength="60" placeholder="Collection name…" aria-label="New collection name">
+                    <button class="h-drawer__inline-submit" type="submit">Add</button>
+                </form>
+                <div class="h-drawer__status" id="collectionsFeedback" role="status" aria-live="polite" hidden></div>
+                <div id="drawerCollections">
+                    <div class="h-drawer__empty">No collections yet</div>
                 </div>
             </div>
 
@@ -162,7 +186,7 @@
         </aside>
 
         <!-- ═══ Discovery Canvas ═══ -->
-        <main class="h-canvas">
+        <main class="h-canvas" data-initial-state="{{ hydrated_state | tojson | forceescape }}">
             <div class="h-canvas__content">
 
                 {% if answer is none and not question and not turns %}
@@ -184,7 +208,7 @@
 
                 {% else %}
                 <!-- ═══ Active Discovery Stream ═══ -->
-                {% set display_turns = turns if turns else [{'question': question, 'answer': answer, 'snippets': snippets, 'filters': active_filters, 'category': active_category}] %}
+                {% set display_turns = turns if turns else [{'question': question, 'answer': answer, 'snippets': snippets, 'followups': followups or [], 'filters': active_filters, 'category': active_category, 'engine': engine}] %}
                 <div class="h-stream" role="log" aria-label="Discovery conversation">
                     {% for turn in display_turns %}
                     <section class="h-turn">
@@ -212,17 +236,71 @@
                             </div>
 
                             {% if turn.answer == "No search results found." %}
-                            <div class="h-empty">
+                            {% set r_q = turn.question or question or '' %}
+                            {% set r_eng = turn.engine or engine or 'fast' %}
+                            {% set r_filters = turn.filters if turn.filters is defined else (active_filters or []) %}
+                            {% set r_cat = turn.category if turn.category is defined else (active_category or '') %}
+                            {% set r_payload = {'q': r_q, 'engine': r_eng, 'filters': r_filters, 'category': r_cat} %}
+                            {% set broaden = get_broaden_plan(r_q, r_eng, r_filters, r_cat) if r_q else none %}
+                            <div class="h-empty"{% if r_q %} data-recovery="{{ r_payload | tojson | forceescape }}"{% endif %}>
                                 <div class="h-empty__icon" aria-hidden="true">
                                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                                 </div>
                                 <p class="h-empty__text">No results found. Try rephrasing your query, adjusting active filters, or using different keywords.</p>
+                                {% if r_q %}
+                                <div class="h-recovery">
+                                    <form method="post" action="/" class="h-recovery__form">
+                                        <input type="hidden" name="question" value="{{ r_q }}">
+                                        <input type="hidden" name="engine" value="{{ r_eng }}">
+                                        <input type="hidden" name="filters" value="{{ r_filters|join(',') }}">
+                                        <input type="hidden" name="category" value="{{ r_cat }}">
+                                        <button type="submit" class="h-recovery__btn h-recovery__btn--retry" aria-label="Retry the exact query">Retry</button>
+                                    </form>
+                                    {% if broaden %}
+                                    <form method="post" action="/" class="h-recovery__form">
+                                        <input type="hidden" name="question" value="{{ broaden.q }}">
+                                        <input type="hidden" name="engine" value="{{ broaden.engine }}">
+                                        <input type="hidden" name="filters" value="{{ broaden.filters|join(',') }}">
+                                        <input type="hidden" name="category" value="{{ broaden.category }}">
+                                        <button type="submit" class="h-recovery__btn h-recovery__btn--broaden" aria-label="{{ broaden.label }}">Broaden filters</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
                             </div>
 
                             {% elif turn.answer.startswith("Error:") or turn.answer.startswith("Fusion Error:") %}
-                            <div class="h-error-banner" role="alert">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                <span>{{ turn.answer if 'not configured' in turn.answer else 'Something went wrong while processing your query. Please try again.' }}</span>
+                            {% set r_q = turn.question or question or '' %}
+                            {% set r_eng = turn.engine or engine or 'fast' %}
+                            {% set r_filters = turn.filters if turn.filters is defined else (active_filters or []) %}
+                            {% set r_cat = turn.category if turn.category is defined else (active_category or '') %}
+                            {% set r_payload = {'q': r_q, 'engine': r_eng, 'filters': r_filters, 'category': r_cat} %}
+                            {% set broaden = get_broaden_plan(r_q, r_eng, r_filters, r_cat) if r_q else none %}
+                            <div class="h-error-banner" role="alert"{% if r_q %} data-recovery="{{ r_payload | tojson | forceescape }}"{% endif %}>
+                                <div class="h-error-banner__main">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    <span>{{ turn.answer[7:] if turn.answer.startswith('Error: ') and ('not configured' in turn.answer or 'rate limit' in turn.answer.lower() or 'timed out' in turn.answer.lower() or 'unavailable' in turn.answer.lower()) else (turn.answer if 'not configured' in turn.answer else 'Something went wrong while processing your query. Please try again.') }}</span>
+                                </div>
+                                {% if r_q %}
+                                <div class="h-recovery">
+                                    <form method="post" action="/" class="h-recovery__form">
+                                        <input type="hidden" name="question" value="{{ r_q }}">
+                                        <input type="hidden" name="engine" value="{{ r_eng }}">
+                                        <input type="hidden" name="filters" value="{{ r_filters|join(',') }}">
+                                        <input type="hidden" name="category" value="{{ r_cat }}">
+                                        <button type="submit" class="h-recovery__btn h-recovery__btn--retry" aria-label="Retry the exact query">Retry</button>
+                                    </form>
+                                    {% if broaden %}
+                                    <form method="post" action="/" class="h-recovery__form">
+                                        <input type="hidden" name="question" value="{{ broaden.q }}">
+                                        <input type="hidden" name="engine" value="{{ broaden.engine }}">
+                                        <input type="hidden" name="filters" value="{{ broaden.filters|join(',') }}">
+                                        <input type="hidden" name="category" value="{{ broaden.category }}">
+                                        <button type="submit" class="h-recovery__btn h-recovery__btn--broaden" aria-label="{{ broaden.label }}">Broaden filters</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
                             </div>
 
                             {% else %}
@@ -233,10 +311,10 @@
                             <div class="h-ai-response__section-label">Recommended Tools</div>
                             <div class="h-cards h-cards--grid" role="list" aria-label="Recommended tools">
                                 {% for item in turn.snippets %}
-                                <article class="h-card" role="listitem">
+                                <article class="h-card" role="listitem" data-compare="{{ serialize_compare_card(item) | tojson | forceescape }}">
                                     <div class="h-card__header">
                                         <div class="h-card__icon" aria-hidden="true">
-                                            <img src="https://www.google.com/s2/favicons?domain={{ item.domain or item.url }}&sz=64"
+                                            <img src="https://www.google.com/s2/favicons?domain={{ item.domain or item.url or '' }}&sz=64"
                                                  alt="" loading="lazy"
                                                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                             <span class="h-card__icon-fallback">
@@ -248,9 +326,27 @@
                                             {% if item.tagline %}
                                             <div class="h-card__tagline">{{ item.tagline }}</div>
                                             {% endif %}
-                                            <div class="h-card__domain">{{ item.domain or item.url[:55] }}</div>
+                                            <div class="h-card__domain">{{ item.domain or ((item.url or '')[:55]) }}</div>
                                         </div>
                                         <div class="h-card__actions">
+                                            <button class="h-card__btn h-card__compare"
+                                                    type="button"
+                                                    aria-label="Compare {{ item.name or item.title }}"
+                                                    aria-pressed="false"
+                                                    data-tooltip="Compare">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>
+                                            </button>
+                                            {% if item.url %}
+                                            <button class="h-card__btn h-card__collect"
+                                                    type="button"
+                                                    data-url="{{ item.url }}"
+                                                    data-title="{{ item.name or item.title }}"
+                                                    aria-label="Choose collection for {{ item.name or item.title }}"
+                                                    aria-expanded="false"
+                                                    aria-haspopup="dialog"
+                                                    data-tooltip="Collections">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                                            </button>
                                             <button class="h-card__btn h-card__bookmark"
                                                     type="button"
                                                     data-url="{{ item.url }}"
@@ -263,30 +359,79 @@
                                             <a class="h-card__btn" href="{{ item.url }}" target="_blank" rel="noopener noreferrer" aria-label="Visit {{ item.name or item.title }}" data-tooltip="Visit">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                                             </a>
+                                            {% endif %}
                                         </div>
                                     </div>
+                                    {% if item.best_for %}
+                                    <div class="h-card__best-for">
+                                        <span class="h-card__best-for-label">Best for</span>
+                                        <span class="h-card__best-for-text">{{ item.best_for }}</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if item.snippet %}
                                     <p class="h-card__snippet">{{ item.snippet }}</p>
-                                    {% if item.features %}
+                                    {% endif %}
+                                    {% if item.pros or item.cons %}
+                                    <div class="h-card__eval">
+                                        {% if item.pros %}
+                                        <ul class="h-card__eval-list h-card__eval-list--pros" aria-label="Pros">
+                                            {% for pro in item.pros[:3] %}
+                                            <li class="h-card__eval-item"><span class="h-card__eval-marker" aria-hidden="true">+</span><span>{{ pro }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% endif %}
+                                        {% if item.cons %}
+                                        <ul class="h-card__eval-list h-card__eval-list--cons" aria-label="Cons">
+                                            {% for con in item.cons[:3] %}
+                                            <li class="h-card__eval-item"><span class="h-card__eval-marker" aria-hidden="true">−</span><span>{{ con }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% endif %}
+                                    </div>
+                                    {% elif item.features %}
                                     <div class="h-card__features">
                                         {% for feat in item.features %}
                                         <span class="h-card__feature">{{ feat }}</span>
                                         {% endfor %}
                                     </div>
                                     {% endif %}
+                                    {% set pm = item.pricing_model if item.pricing_model and item.pricing_model != 'unknown' else '' %}
+                                    {% set pm_label = {'free': 'Free', 'freemium': 'Freemium', 'paid': 'Paid', 'open-source': 'Open Source'}.get(pm, '') %}
+                                    {% set pricing_display = pm_label or item.pricing %}
+                                    {% set show_os_badge = item.open_source is sameas true and pm != 'open-source' %}
+                                    {% set show_api_badge = item.has_api is sameas true %}
                                     <div class="h-card__tags">
-                                        {% if item.pricing %}
-                                        <span class="h-tag h-tag--pricing">{{ item.pricing }}</span>
+                                        {% if pricing_display %}
+                                        <span class="h-tag h-tag--pricing">{{ pricing_display }}</span>
                                         {% endif %}
-                                        {% for tag in item.tags %}
-                                        <span class="h-tag h-tag--accent">{{ tag }}</span>
-                                        {% endfor %}
-                                        {% if not item.tags and not item.pricing %}
+                                        {% if show_os_badge %}
+                                        <span class="h-tag h-tag--accent">Open Source</span>
+                                        {% endif %}
+                                        {% if show_api_badge %}
+                                        <span class="h-tag h-tag--accent">API</span>
+                                        {% endif %}
+                                        {% if not item.structured and not show_os_badge and not show_api_badge %}
+                                            {% for tag in item.tags %}
+                                            <span class="h-tag h-tag--accent">{{ tag }}</span>
+                                            {% endfor %}
+                                        {% endif %}
+                                        {% if not pricing_display and not show_os_badge and not show_api_badge and (item.structured or not item.tags) %}
                                         <span class="h-tag h-tag--accent">Web Result</span>
                                         {% endif %}
                                     </div>
                                 </article>
                                 {% endfor %}
                             </div>
+                            {% if turn.followups %}
+                            <form class="h-followups" method="post" action="/" aria-label="Suggested follow-ups">
+                                <input type="hidden" name="engine" value="{{ turn.engine or engine or 'deep' }}">
+                                <input type="hidden" name="filters" value="{{ (turn.filters or active_filters or [])|join(',') }}">
+                                <input type="hidden" name="category" value="{{ turn.category or active_category or '' }}">
+                                {% for fq in turn.followups %}
+                                <button class="h-followup-pill" type="submit" name="question" value="{{ fq }}">{{ fq }}</button>
+                                {% endfor %}
+                            </form>
+                            {% endif %}
                             {% endif %}
                         </div>
                         {% endif %}
@@ -297,6 +442,48 @@
 
             </div>
         </main>
+
+        <!-- ═══ Side-by-Side Comparison Strip & Selection Dock ═══ -->
+        <div class="h-compare-root" id="compareRoot" hidden>
+            <div class="h-compare-bar" id="compareBar" hidden>
+                <span class="h-compare-bar__text" id="compareBarText"></span>
+                <div class="h-compare-bar__actions">
+                    <button class="h-compare-bar__btn h-compare-bar__btn--primary" type="button" id="compareOpenBtn" hidden>Compare</button>
+                    <button class="h-compare-bar__btn" type="button" id="compareBarClearBtn">Clear</button>
+                </div>
+            </div>
+
+            <section class="h-compare-strip" id="compareStrip" role="dialog" aria-modal="false" aria-label="Compare selected tools" aria-hidden="true" hidden>
+                <header class="h-compare-strip__head">
+                    <div class="h-compare-strip__title-wrap">
+                        <span class="h-compare-strip__title">Side-by-Side Comparison</span>
+                        <span class="h-compare-strip__count tabular-nums" id="compareCountBadge">0 of 3</span>
+                    </div>
+                    <div class="h-compare-strip__controls">
+                        <button class="h-compare-strip__ctrl" type="button" id="compareClearBtn">Clear all</button>
+                        <button class="h-compare-strip__ctrl h-compare-strip__ctrl--close" type="button" id="compareCloseBtn" aria-label="Close comparison">Close</button>
+                    </div>
+                </header>
+                <div class="h-compare-strip__scroll">
+                    <div class="h-compare-grid" id="compareGrid" role="table" aria-label="Tool comparison table"></div>
+                </div>
+            </section>
+        </div>
+        <div class="sr-only" id="compareLiveStatus" role="status" aria-live="polite"></div>
+
+        <!-- ═══ Collection Picker Popover ═══ -->
+        <div class="h-col-picker" id="collectionPicker" role="dialog" aria-modal="false" aria-label="Save tool to collection" aria-hidden="true" hidden>
+            <div class="h-col-picker__head">
+                <span class="h-col-picker__title" id="collectionPickerTitle">Save to Collection</span>
+                <button class="h-col-picker__close" type="button" id="collectionPickerClose" aria-label="Close collection picker">&times;</button>
+            </div>
+            <div class="h-col-picker__list" id="collectionPickerList"></div>
+            <form class="h-col-picker__form" id="pickerCreateForm">
+                <input class="h-col-picker__input" id="pickerCollectionInput" type="text" maxlength="60" placeholder="New collection…" aria-label="New collection name">
+                <button class="h-col-picker__submit" type="submit">Create</button>
+            </form>
+            <div class="h-col-picker__status" id="collectionPickerStatus" role="status" aria-live="polite" hidden></div>
+        </div>
 
         <!-- ═══ Composer Gradient Mask ═══ -->
         <div class="h-composer-mask" aria-hidden="true"></div>
@@ -318,7 +505,7 @@
                               rows="1"
                               placeholder="{{ 'Ask a follow-up or discover another tool…' if (answer is not none or turns) else 'Ask for an AI tool, API, or workflow…' }}"
                               aria-label="Describe what you want to discover"
-                              required></textarea>
+                              required>{{ composer_value or '' }}</textarea>
                     <button class="h-composer__submit" type="submit" id="submitBtn" aria-label="Discover" data-tooltip="Discover">
                         <svg class="icon-send" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                             <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>

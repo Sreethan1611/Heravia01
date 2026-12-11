@@ -62,6 +62,10 @@ html.h-theme-transition .h-settings-popover__panel,
 html.h-theme-transition .h-settings-popover__item,
 html.h-theme-transition .h-card,
 html.h-theme-transition .h-card__icon,
+html.h-theme-transition .h-card__best-for,
+html.h-theme-transition .h-followup-pill,
+html.h-theme-transition .h-compare-bar,
+html.h-theme-transition .h-compare-strip,
 html.h-theme-transition .h-user-prompt__bubble,
 html.h-theme-transition .h-tag,
 html.h-theme-transition .h-pill,
@@ -69,6 +73,9 @@ html.h-theme-transition .h-landing__greeting,
 html.h-theme-transition .h-landing__tagline,
 html.h-theme-transition .h-ai-response,
 html.h-theme-transition .h-ai-response__text,
+html.h-theme-transition .h-stage,
+html.h-theme-transition .h-stage__step,
+html.h-theme-transition .h-skeleton,
 html.h-theme-transition svg {
   transition:
     --h-bg-primary var(--h-theme-duration) var(--h-theme-ease),
@@ -205,4 +212,8 @@ a:hover { color: var(--h-accent-secondary); }
   background-size: 200% 100%;
   animation: shimmer 1.8s ease-in-out infinite;
   border-radius: var(--h-radius-md);
+}
+[data-graphics="minimal"] .h-skeleton {
+  background: var(--h-glass-elevated);
+  animation: none;
 }
