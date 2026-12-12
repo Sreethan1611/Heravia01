@@ -121,7 +121,9 @@ class Phase5UrlsAndRecoveryTests(unittest.TestCase):
         self.assertIn('id="engineInput" value="deep"', body)
         self.assertIn('id="filtersInput" value="free,api"', body)
         self.assertIn('id="categoryInput" value="Coding"', body)
-        self.assertIn(">vector db</textarea>", body)
+        self.assertIn('<div class="h-user-prompt__bubble">vector db</div>', body)
+        self.assertIn('></textarea>', body)
+        self.assertNotIn('>vector db</textarea>', body)
         self.assertIn("Qdrant and Weaviate are solid vector databases.", body)
         self.assertNotIn("h-error-banner", body)
 

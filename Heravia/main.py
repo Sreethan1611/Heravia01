@@ -81,7 +81,6 @@ def _load_local_env():
                         os.environ.setdefault(key, val)
         except OSError:
             pass
-        break
 
 
 _load_local_env()
@@ -2912,7 +2911,7 @@ def index():
             snippets=snippets,
             followups=normalized_followups,
             question=q,
-            composer_value=q,
+            composer_value="",
             turns=[turn],
             history=get_history(q),
             active_filters=filters,

@@ -190,7 +190,6 @@
   let activeController = null;
   let activeRequestSeq = 0;
   let activePendingTurn = null;
-  let activeSubmittedQuestion = '';
 
   function isSafeHttpUrl(rawUrl) {
     if (typeof rawUrl !== 'string') return false;
@@ -1670,7 +1669,7 @@
           const payload = getRecoveryMetadata(container);
           if (payload && payload.q && typeof window.fetch === 'function' && typeof window.ReadableStream === 'function') {
             e.preventDefault();
-            applyControlState(payload, { persistEngine: false });
+            applyControlState(payload, { persistEngine: false, syncComposer: false });
             startAsyncDiscovery(payload.q, {
               engine: payload.engine,
               filters: payload.filters,
@@ -1686,7 +1685,7 @@
           const nextPlan = payload ? broadenRecoveryParams(payload) : null;
           if (nextPlan && typeof window.fetch === 'function' && typeof window.ReadableStream === 'function') {
             e.preventDefault();
-            applyControlState(nextPlan, { persistEngine: true });
+            applyControlState(nextPlan, { persistEngine: true, syncComposer: false });
             startAsyncDiscovery(nextPlan.q, {
               engine: nextPlan.engine,
               filters: nextPlan.filters,
@@ -2130,6 +2129,9 @@
 
   async function startAsyncDiscovery(question, options) {
     const opts = options || {};
+    const submittedQuestion = typeof question === 'string' ? question.trim() : '';
+    if (!submittedQuestion) return;
+
     const textarea = document.getElementById('composerInput');
     const engineInput = document.getElementById('engineInput');
     const rawEngine = Object.prototype.hasOwnProperty.call(opts, 'engine')
@@ -2144,7 +2146,7 @@
       : normalizeCategoryValue(activeCategory);
 
     const requestRecoveryPayload = {
-      q: sanitizeQueryText(question),
+      q: sanitizeQueryText(submittedQuestion),
       engine,
       filters,
       category,
@@ -2165,21 +2167,17 @@
     const requestId = ++activeRequestSeq;
     const controller = new AbortController();
     activeController = controller;
-    activeSubmittedQuestion = question;
     activeDiscoveryQuery = requestRecoveryPayload.q;
 
     if (!opts.skipPushState) {
       syncUrlState('push', requestRecoveryPayload);
     }
 
-    const pending = createStreamingTurn(question, filters, category, engine);
+    const pending = createStreamingTurn(submittedQuestion, filters, category, engine);
     if (!pending) return;
     activePendingTurn = pending.turn;
 
-    if (textarea) {
-      textarea.value = '';
-      resizeComposer();
-    }
+    resetComposerInput();
     setComposerBusy(true);
 
     pending.turn.scrollIntoView({
@@ -2196,7 +2194,7 @@
           'Content-Type': 'application/json',
           'Accept': 'text/event-stream',
         },
-        body: JSON.stringify({ question, engine, filters, category }),
+        body: JSON.stringify({ question: submittedQuestion, engine, filters, category }),
         signal: controller.signal,
       });
 
@@ -2216,10 +2214,6 @@
         pending.bodySlot.appendChild(createErrorBannerNode(errorMsg, requestRecoveryPayload));
         terminalHandled = true;
         activePendingTurn = null;
-        if (textarea && !textarea.value.trim()) {
-          textarea.value = question;
-          resizeComposer();
-        }
         return;
       }
 
@@ -2305,10 +2299,6 @@
           pending.bodySlot.textContent = '';
           const errText = evt.data && typeof evt.data.error === 'string' ? evt.data.error : '';
           pending.bodySlot.appendChild(createErrorBannerNode(errText, requestRecoveryPayload));
-          if (textarea && !textarea.value.trim()) {
-            textarea.value = question;
-            resizeComposer();
-          }
         }
       };
 
@@ -2338,10 +2328,6 @@
         pending.bodySlot.appendChild(
           createErrorBannerNode('Connection closed before discovery finished. Please try again.', requestRecoveryPayload)
         );
-        if (textarea && !textarea.value.trim()) {
-          textarea.value = question;
-          resizeComposer();
-        }
       }
     } catch (err) {
       if (err && err.name === 'AbortError') {
@@ -2353,10 +2339,6 @@
         pending.bodySlot.appendChild(
           createErrorBannerNode('Network interruption during discovery. Please try again.', requestRecoveryPayload)
         );
-        if (textarea && !textarea.value.trim()) {
-          textarea.value = question;
-          resizeComposer();
-        }
       }
     } finally {
       if (requestId === activeRequestSeq) {
@@ -2372,15 +2354,28 @@
   function resizeComposer() {
     const textarea = document.getElementById('composerInput');
     if (!textarea) return;
-    textarea.style.height = 'auto';
-    const nextHeight = Math.min(textarea.scrollHeight, 150);
-    textarea.style.height = nextHeight + 'px';
-    textarea.style.overflowY = textarea.scrollHeight > 150 ? 'auto' : 'hidden';
+    textarea.style.height = '';
+    if (textarea.value || textarea.scrollHeight > textarea.clientHeight + 2) {
+      textarea.style.height = 'auto';
+      const nextHeight = Math.min(textarea.scrollHeight, 150);
+      textarea.style.height = nextHeight + 'px';
+      textarea.style.overflowY = textarea.scrollHeight > 150 ? 'auto' : 'hidden';
+    } else {
+      textarea.style.overflowY = 'hidden';
+    }
     const sheet = document.getElementById('filterSheet');
     if (sheet && sheet.classList.contains('open')) {
       positionFilterSheet();
     }
     positionCompareRoot();
+  }
+
+  function resetComposerInput() {
+    const textarea = document.getElementById('composerInput');
+    if (!textarea) return;
+    textarea.value = '';
+    resizeComposer();
+    updateSubmitState();
   }
 
   function abortActiveDiscovery() {
@@ -2393,12 +2388,6 @@
       activePendingTurn.parentNode.removeChild(activePendingTurn);
       activePendingTurn = null;
     }
-    const textarea = document.getElementById('composerInput');
-    if (textarea && !textarea.value.trim() && activeSubmittedQuestion) {
-      textarea.value = activeSubmittedQuestion;
-      resizeComposer();
-    }
-    activeSubmittedQuestion = '';
     setComposerBusy(false);
     return true;
   }
@@ -3583,7 +3572,7 @@
     if (setEngineController && ALLOWED_ENGINES.includes(state.engine)) {
       setEngineController(state.engine, { persist: opts.persistEngine !== false });
     }
-    if (Object.prototype.hasOwnProperty.call(state, 'q')) {
+    if (opts.syncComposer !== false && Object.prototype.hasOwnProperty.call(state, 'q')) {
       const textarea = document.getElementById('composerInput');
       if (textarea) {
         textarea.value = sanitizeQueryText(state.q || '');
@@ -3882,7 +3871,7 @@
         category: normalizeCategoryValue(rawState.category),
       };
 
-      applyControlState(cleanState, { persistEngine: false });
+      applyControlState(cleanState, { persistEngine: false, syncComposer: !cleanState.q });
       if (cleanState.q) {
         if (typeof window.fetch === 'function' && typeof window.ReadableStream === 'function') {
           startAsyncDiscovery(cleanState.q, {

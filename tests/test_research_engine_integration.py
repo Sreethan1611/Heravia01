@@ -83,6 +83,8 @@ class ResearchEngineIntegrationTests(unittest.TestCase):
                 "NEO4J_DATABASE",
                 "HERAVIA_CHROMA_PATH",
                 "HERAVIA_CHROMA_COLLECTION",
+                "HERAVIA_CHROMA_AUTO_BUILD",
+                "HERAVIA_TOOLS_JSON_PATH",
             )
         }
         self.orig_serper = main.SERPER_API_KEY
@@ -300,12 +302,14 @@ class ResearchEngineIntegrationTests(unittest.TestCase):
     def test_graceful_degradation_missing_chroma_neo4j_and_timeouts(self):
         client = main.app.test_client()
 
-        # 1) Missing ./chroma_db
+        # 1) Missing ./chroma_db with auto-build disabled
+        os.environ["HERAVIA_CHROMA_AUTO_BUILD"] = "0"
         os.environ["HERAVIA_CHROMA_PATH"] = os.path.join(self.tmp_chroma.name, "nonexistent_dir")
         resp_chroma = client.post("/api/discover", json={"question": "test", "engine": "research"})
         ev_chroma = parse_sse_response(resp_chroma.data)
         self.assertEqual(ev_chroma[-1][0], "error")
         self.assertIn("chroma_db", ev_chroma[-1][1]["error"].lower())
+        os.environ.pop("HERAVIA_CHROMA_AUTO_BUILD", None)
 
         # Restore existing dir but clear Neo4j credentials
         os.environ["HERAVIA_CHROMA_PATH"] = self.tmp_chroma.name
@@ -402,6 +406,138 @@ class ResearchEngineIntegrationTests(unittest.TestCase):
         with patch.object(research_adapter, "_run_neo4j_cypher", side_effect=fake_unfiltered_mock):
             guarded = research_adapter.find_counterfactual_detours("SourceProp", "src_prop", open_source_only=True, top_k=5)
         self.assertEqual([d["tool_id"] for d in guarded["detours"]], ["oss6"])
+
+    def test_chroma_path_resolution_cwd_independence(self):
+        from src import hybrid_retriever
+
+        expected = os.path.normpath(str(research_adapter.APP_DIR / "chroma_db"))
+        orig_cwd = os.getcwd()
+        try:
+            for probe_cwd in (str(research_adapter.REPO_ROOT), tempfile.gettempdir()):
+                os.chdir(probe_cwd)
+                os.environ.pop("HERAVIA_CHROMA_PATH", None)
+                self.assertEqual(research_adapter.resolve_chroma_path(), expected)
+                self.assertEqual(hybrid_retriever.resolve_chroma_path(), expected)
+
+                os.environ["HERAVIA_CHROMA_PATH"] = "./chroma_db"
+                self.assertEqual(research_adapter.resolve_chroma_path(), expected)
+                self.assertEqual(hybrid_retriever.resolve_chroma_path(), expected)
+        finally:
+            os.chdir(orig_cwd)
+
+    def test_chroma_auto_bootstrap_and_disable_guard(self):
+        empty_dir = os.path.join(self.tmp_chroma.name, "auto_bootstrap_store")
+        os.makedirs(empty_dir, exist_ok=True)
+        os.environ["HERAVIA_CHROMA_PATH"] = empty_dir
+        os.environ["HERAVIA_CHROMA_AUTO_BUILD"] = "1"
+        os.environ.pop("HERAVIA_TOOLS_JSON_PATH", None)
+
+        upserts = []
+        client_paths = []
+
+        class BootstrapFakeCollection:
+            def __init__(self):
+                self._ids = []
+                self._docs = []
+                self._metas = []
+
+            def count(self):
+                return len(self._ids)
+
+            def upsert(self, ids, documents, metadatas):
+                self._ids = list(ids)
+                self._docs = list(documents)
+                self._metas = list(metadatas)
+                upserts.append((self._ids, self._docs, self._metas))
+
+            def query(self, query_texts=None, n_results=20, include=None):
+                limit = min(len(self._ids), n_results or len(self._ids))
+                return {
+                    "ids": [self._ids[:limit]],
+                    "documents": [self._docs[:limit]],
+                    "metadatas": [self._metas[:limit]],
+                }
+
+        shared_col = BootstrapFakeCollection()
+
+        class BootstrapChromaClient:
+            def __init__(self, path=None):
+                client_paths.append(path)
+
+            def get_collection(self, name):
+                raise RuntimeError("Collection does not exist yet")
+
+            def get_or_create_collection(self, name=None, configuration=None):
+                return shared_col
+
+        class BootstrapChromaModule:
+            @staticmethod
+            def PersistentClient(path=None):
+                return BootstrapChromaClient(path=path)
+
+            @staticmethod
+            def Client():
+                return BootstrapChromaClient(path=":memory:")
+
+        # 1) Auto-build populates from APP_DIR/data/tools_enriched.json cleanly
+        research_adapter.reset_research_state_for_tests()
+        with patch.dict(sys.modules, {"chromadb": BootstrapChromaModule}):
+            col = research_adapter._state._ensure_chroma_collection()
+
+        self.assertGreater(col.count(), 100)
+        self.assertEqual(client_paths[-1], os.path.normpath(empty_dir))
+        ids, docs, metas = upserts[0]
+        self.assertIn("Tasks:", docs[0])
+        self.assertIn("is_open_source", metas[0])
+        self.assertIn("stars", metas[0])
+        self.assertIn("is_deprecated", metas[0])
+
+        # 2) Read-only primary path falls back to temp dir cleanly without crashing
+        class ReadOnlyChromaModule:
+            @staticmethod
+            def PersistentClient(path=None):
+                client_paths.append(path)
+                if path == os.path.normpath(empty_dir):
+                    raise PermissionError("Read-only filesystem")
+                return BootstrapChromaClient(path=path)
+
+            @staticmethod
+            def Client():
+                return BootstrapChromaClient(path=":memory:")
+
+        research_adapter.reset_research_state_for_tests()
+        shared_col._ids = []
+        with patch.dict(sys.modules, {"chromadb": ReadOnlyChromaModule}):
+            col_ro = research_adapter._state._ensure_chroma_collection()
+        self.assertGreater(col_ro.count(), 100)
+        self.assertEqual(client_paths[-1], os.path.join(tempfile.gettempdir(), "heravia_chroma_db"))
+
+        # 3) HERAVIA_CHROMA_AUTO_BUILD=0 raises sanitized error with zero path leaks
+        missing_dir = os.path.join(self.tmp_chroma.name, "strict_missing_store")
+        os.environ["HERAVIA_CHROMA_PATH"] = missing_dir
+        os.environ["HERAVIA_CHROMA_AUTO_BUILD"] = "0"
+        research_adapter.reset_research_state_for_tests()
+        with self.assertRaises(research_adapter.ResearchUnavailableError) as ctx:
+            research_adapter._state._ensure_chroma_collection()
+        msg = str(ctx.exception)
+        self.assertIn("./chroma_db", msg)
+        self.assertNotIn(missing_dir, msg)
+        self.assertNotIn(tempfile.gettempdir(), msg)
+
+    def test_ssr_get_query_leaves_composer_blank_and_populates_prompt(self):
+        client = main.app.test_client()
+        fake_col = FakeChromaCollection(["qdrant"])
+        fake_rows = [["qdrant", "Qdrant", 0.03, "ACTIVE", "Apache-2.0", True, "Qdrant", "Open-Source", 5, "Rust vector DB.", "qdrant/qdrant", 30000, ["Vector Storage"], ""]]
+
+        with patch.dict(sys.modules, {"chromadb": self._mock_chroma_module(fake_col)}), \
+             patch.object(research_adapter, "_run_neo4j_cypher", return_value={"values": fake_rows}):
+            ssr = client.get("/?q=vector+db&engine=research")
+
+        self.assertEqual(ssr.status_code, 200)
+        body = ssr.get_data(as_text=True)
+        self.assertIn('<div class="h-user-prompt__bubble">vector db</div>', body)
+        self.assertIn('></textarea>', body)
+        self.assertNotIn('>vector db</textarea>', body)
 
 
 if __name__ == "__main__":

@@ -6,9 +6,12 @@ startup never depend on Neo4j credentials, ChromaDB files, or optional libraries
 """
 
 import hashlib
+import json
 import logging
 import os
+from pathlib import Path
 import re
+import tempfile
 import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -16,6 +19,9 @@ from urllib.parse import urlparse
 import requests
 
 logger = logging.getLogger("heravia.research")
+
+APP_DIR = Path(__file__).resolve().parent.parent   # .../Heravia/Heravia
+REPO_ROOT = APP_DIR.parent                         # .../Heravia
 
 DEFAULT_CHROMA_COLLECTION = "heravia_tools"
 DEFAULT_META_TTL_SECONDS = 900.0
@@ -177,15 +183,55 @@ def _run_neo4j_cypher(statement: str, parameters: Optional[Dict[str, Any]] = Non
     return body.get("data", {}) or {}
 
 
+def resolve_chroma_path(explicit_path: Optional[str] = None) -> str:
+    """Resolve ChromaDB path anchored to APP_DIR rather than assuming CWD == APP_DIR."""
+    raw = (explicit_path if explicit_path is not None else os.environ.get("HERAVIA_CHROMA_PATH", "")).strip()
+    if raw:
+        candidate = Path(raw).expanduser()
+        if candidate.is_absolute():
+            return os.path.normpath(str(candidate))
+        for base in (APP_DIR, Path.cwd(), REPO_ROOT):
+            probe = base / candidate
+            if probe.is_dir():
+                return os.path.normpath(str(probe))
+            if candidate.name == "chroma_db":
+                dot_probe = probe.parent / ".chroma_db"
+                if dot_probe.is_dir():
+                    return os.path.normpath(str(dot_probe))
+        return os.path.normpath(str(APP_DIR / candidate))
+
+    for default_cand in (
+        APP_DIR / "chroma_db",
+        APP_DIR / ".chroma_db",
+        REPO_ROOT / "chroma_db",
+        REPO_ROOT / ".chroma_db",
+    ):
+        if default_cand.is_dir():
+            return os.path.normpath(str(default_cand))
+    return os.path.normpath(str(APP_DIR / "chroma_db"))
+
+
 def _resolve_chroma_path() -> str:
-    explicit = os.environ.get("HERAVIA_CHROMA_PATH", "").strip()
+    return resolve_chroma_path()
+
+
+def _is_auto_build_enabled() -> bool:
+    raw = os.environ.get("HERAVIA_CHROMA_AUTO_BUILD", "1").strip().lower()
+    return raw not in ("0", "false", "no", "off")
+
+
+def _resolve_tools_json_path() -> Path:
+    explicit = os.environ.get("HERAVIA_TOOLS_JSON_PATH", "").strip()
     if explicit:
-        return explicit
-    cwd_candidate = os.path.abspath("./chroma_db")
-    if os.path.isdir(cwd_candidate):
-        return cwd_candidate
-    heravia_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(heravia_dir, "chroma_db")
+        p = Path(explicit).expanduser()
+        if not p.is_absolute():
+            for base in (APP_DIR, Path.cwd(), REPO_ROOT):
+                probe = base / p
+                if probe.is_file():
+                    return probe
+            return APP_DIR / p
+        return p
+    return APP_DIR / "data" / "tools_enriched.json"
 
 
 def _derive_tool_url(explicit_url: Any, github_repo: Any) -> Tuple[str, str]:
@@ -246,8 +292,90 @@ class ResearchEngineState:
             self._meta_loaded_at = 0.0
             self._meta_epoch += 1
 
+    def _bootstrap_chroma_collection(self, chromadb_mod: Any, chroma_path: str, col_name: str, tools_json_path: Path):
+        try:
+            with open(tools_json_path, "r", encoding="utf-8") as fh:
+                raw_tools = json.load(fh)
+        except Exception as exc:
+            logger.warning("Failed to read tools dataset at %s: %s", tools_json_path, type(exc).__name__)
+            raise ResearchUnavailableError(
+                "Research Engine unavailable: local tool index could not be initialized. "
+                "Switch to Fast or Deep Discovery to continue."
+            ) from exc
+
+        if not isinstance(raw_tools, list):
+            raise ResearchUnavailableError(
+                "Research Engine unavailable: local tool dataset has an unexpected format. "
+                "Switch to Fast or Deep Discovery to continue."
+            )
+
+        valid_tools = [t for t in raw_tools if isinstance(t, dict) and t.get("tool_id") and t.get("name")]
+        if not valid_tools:
+            raise ResearchUnavailableError(
+                "Research Engine unavailable: local tool dataset is empty. "
+                "Switch to Fast or Deep Discovery to continue."
+            )
+
+        ids = [str(t["tool_id"]) for t in valid_tools]
+        documents = [
+            f"{t['name']}: {t.get('description', '')} Tasks: {', '.join(t.get('tasks', []) or [])}"
+            for t in valid_tools
+        ]
+        metadatas = [
+            {
+                "name": str(t["name"]),
+                "license": str(t.get("license", "Unknown") or "Unknown"),
+                "is_open_source": bool(t.get("is_open_source", False)),
+                "stars": int(t.get("stars") or 0),
+                "is_deprecated": bool(t.get("is_deprecated", False)),
+            }
+            for t in valid_tools
+        ]
+
+        def _create_and_populate(client: Any):
+            try:
+                col = client.get_or_create_collection(
+                    name=col_name,
+                    configuration={"hnsw": {"space": "cosine"}},
+                )
+            except TypeError:
+                col = client.get_or_create_collection(name=col_name)
+            col.upsert(ids=ids, documents=documents, metadatas=metadatas)
+            if col.count() <= 0:
+                raise RuntimeError("Empty collection after upsert")
+            return col
+
+        try:
+            os.makedirs(chroma_path, exist_ok=True)
+            client = chromadb_mod.PersistentClient(path=chroma_path)
+            return _create_and_populate(client)
+        except (PermissionError, OSError) as exc:
+            logger.warning(
+                "ChromaDB directory %s is not writable (%s); falling back to temporary directory",
+                chroma_path,
+                type(exc).__name__,
+            )
+            temp_dir = os.path.join(tempfile.gettempdir(), "heravia_chroma_db")
+            try:
+                os.makedirs(temp_dir, exist_ok=True)
+                client = chromadb_mod.PersistentClient(path=temp_dir)
+                return _create_and_populate(client)
+            except (PermissionError, OSError) as temp_exc:
+                logger.warning(
+                    "Temporary ChromaDB directory unavailable (%s); falling back to in-memory client",
+                    type(temp_exc).__name__,
+                )
+                mem_client = chromadb_mod.Client()
+                return _create_and_populate(mem_client)
+        except Exception as exc:
+            logger.warning("ChromaDB auto-bootstrap failed at %s: %s", chroma_path, type(exc).__name__)
+            raise ResearchUnavailableError(
+                f"Research Engine unavailable: ChromaDB collection '{col_name}' could not be initialized. "
+                "Switch to Fast or Deep Discovery to continue."
+            ) from exc
+
     def _ensure_chroma_collection(self):
-        chroma_path = _resolve_chroma_path()
+        chroma_path = resolve_chroma_path()
         col_name = os.environ.get("HERAVIA_CHROMA_COLLECTION", DEFAULT_CHROMA_COLLECTION).strip() or DEFAULT_CHROMA_COLLECTION
 
         if (
@@ -257,12 +385,6 @@ class ResearchEngineState:
         ):
             return self._collection
 
-        if not os.path.isdir(chroma_path):
-            raise ResearchUnavailableError(
-                "Research Engine unavailable: local './chroma_db' vector store was not found. "
-                "Switch to Fast or Deep Discovery to continue."
-            )
-
         try:
             import chromadb  # Lazy import so standard Flask startup never requires chromadb
         except ImportError as exc:
@@ -271,22 +393,40 @@ class ResearchEngineState:
                 "Switch to Fast or Deep Discovery to continue."
             ) from exc
 
-        try:
-            client = chromadb.PersistentClient(path=chroma_path)
-            collection = client.get_collection(col_name)
-            count = collection.count()
-        except Exception as exc:
-            logger.warning("ChromaDB initialization failed: %s", type(exc).__name__)
-            raise ResearchUnavailableError(
-                f"Research Engine unavailable: ChromaDB collection '{col_name}' is missing or unreadable. "
-                "Switch to Fast or Deep Discovery to continue."
-            ) from exc
+        dir_exists = os.path.isdir(chroma_path)
+        collection = None
+        count = 0
 
-        if count <= 0:
-            raise ResearchUnavailableError(
-                f"Research Engine unavailable: ChromaDB collection '{col_name}' is empty. "
-                "Switch to Fast or Deep Discovery to continue."
-            )
+        if dir_exists:
+            try:
+                client = chromadb.PersistentClient(path=chroma_path)
+                collection = client.get_collection(col_name)
+                count = collection.count()
+            except Exception as exc:
+                logger.warning("ChromaDB read failed at %s (%s)", chroma_path, type(exc).__name__)
+                collection = None
+                count = 0
+
+        if collection is None or count <= 0:
+            tools_json = _resolve_tools_json_path()
+            if _is_auto_build_enabled() and tools_json.is_file():
+                collection = self._bootstrap_chroma_collection(chromadb, chroma_path, col_name, tools_json)
+            else:
+                logger.warning("ChromaDB vector store unavailable at resolved path=%s", chroma_path)
+                if not dir_exists:
+                    raise ResearchUnavailableError(
+                        "Research Engine unavailable: local './chroma_db' vector store was not found. "
+                        "Switch to Fast or Deep Discovery to continue."
+                    )
+                if collection is None:
+                    raise ResearchUnavailableError(
+                        f"Research Engine unavailable: ChromaDB collection '{col_name}' is missing or unreadable. "
+                        "Switch to Fast or Deep Discovery to continue."
+                    )
+                raise ResearchUnavailableError(
+                    f"Research Engine unavailable: ChromaDB collection '{col_name}' is empty. "
+                    "Switch to Fast or Deep Discovery to continue."
+                )
 
         self._chroma_path = chroma_path
         self._chroma_collection_name = col_name

@@ -1,15 +1,28 @@
 import math
 import os
+from pathlib import Path
+from urllib.parse import urlparse
 import chromadb
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+APP_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = APP_DIR.parent
 
-HOST = "f6ef3ec6.databases.neo4j.io"
-USER = os.getenv("NEO4J_USERNAME", "f6ef3ec6")
-PASSWORD = os.getenv("NEO4J_PASSWORD")
+load_dotenv(APP_DIR / ".env", override=False)
+load_dotenv(REPO_ROOT / ".env", override=False)
+
+try:
+    from .research_adapter import resolve_chroma_path
+except ImportError:
+    from research_adapter import resolve_chroma_path
+
+_neo4j_uri = os.getenv("NEO4J_URI", "").strip()
+_parsed_host = urlparse(_neo4j_uri if "://" in _neo4j_uri else f"https://{_neo4j_uri}").hostname if _neo4j_uri else None
+HOST = _parsed_host or "f6ef3ec6.databases.neo4j.io"
 DATABASE = os.getenv("NEO4J_DATABASE", "f6ef3ec6")
+USER = os.getenv("NEO4J_USERNAME") or os.getenv("NEO4J_USER") or DATABASE or "f6ef3ec6"
+PASSWORD = os.getenv("NEO4J_PASSWORD")
 
 URL = f"https://{HOST}/db/{DATABASE}/query/v2"
 HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -90,7 +103,32 @@ def evaluate_list(items):
     }
 
 
-def hybrid_search(collection, graph_meta, query, top_k=5, pool_size=20):
+def get_chroma_collection(chroma_path=None, collection_name=None):
+    """Open the ChromaDB collection resolved relative to APP_DIR regardless of CWD."""
+    resolved_path = resolve_chroma_path(chroma_path)
+    col_name = (
+        collection_name
+        or os.getenv("HERAVIA_CHROMA_COLLECTION", "heravia_tools").strip()
+        or "heravia_tools"
+    )
+    client = chromadb.PersistentClient(path=resolved_path)
+    return client.get_collection(col_name)
+
+
+def hybrid_search(
+    collection,
+    graph_meta,
+    query,
+    top_k=5,
+    pool_size=20,
+    chroma_path=None,
+    collection_name=None,
+):
+    if collection is None:
+        collection = get_chroma_collection(
+            chroma_path=chroma_path,
+            collection_name=collection_name,
+        )
     # 1. Semantic retrieval from ChromaDB
     res = collection.query(query_texts=[query], n_results=pool_size)
     sem_ids = res["ids"][0]
@@ -152,8 +190,7 @@ def hybrid_search(collection, graph_meta, query, top_k=5, pool_size=20):
 
 
 def main():
-    client = chromadb.PersistentClient(path="./chroma_db")
-    collection = client.get_collection("heravia_tools")
+    collection = get_chroma_collection()
     graph_meta = fetch_graph_metadata()
     print(f"[OK] Loaded {len(graph_meta)} tools from Neo4j + ChromaDB.\n")
 
