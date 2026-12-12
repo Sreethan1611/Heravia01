@@ -18,6 +18,7 @@
   }
 
   let themeTransitionTimer = null;
+  let themeSwitchSeq = 0;
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
@@ -38,6 +39,36 @@
 
   function toggleTheme() {
     const root = document.documentElement;
+    const current = root.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    const isMinimal = root.getAttribute('data-graphics') === 'minimal';
+
+    // In Minimal mode (zero backdrop-filter blur), native @property variable interpolation is 60fps;
+    // in Glass mode, freeze child transitions during a single-pass View Transition crossfade.
+    if (!isMinimal && typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
+      const seq = ++themeSwitchSeq;
+      root.classList.remove('h-theme-transition');
+      root.classList.add('is-theme-switching');
+      try {
+        const transition = document.startViewTransition(() => {
+          applyTheme(next);
+        });
+        if (transition && transition.finished && typeof transition.finished.finally === 'function') {
+          transition.finished.finally(() => {
+            if (seq === themeSwitchSeq) {
+              root.classList.remove('is-theme-switching');
+            }
+          });
+        } else {
+          root.classList.remove('is-theme-switching');
+        }
+        return;
+      } catch {
+        root.classList.remove('is-theme-switching');
+      }
+    }
+
+    root.classList.remove('is-theme-switching');
     root.classList.add('h-theme-transition');
     if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
     themeTransitionTimer = setTimeout(() => {
@@ -45,8 +76,7 @@
       themeTransitionTimer = null;
     }, 360);
 
-    const current = root.getAttribute('data-theme') || 'dark';
-    applyTheme(current === 'dark' ? 'light' : 'dark');
+    applyTheme(next);
   }
 
   function applyGraphics(mode) {
@@ -305,6 +335,7 @@
     }
   }
 
+  const ALLOWED_ENGINES = ['fast', 'deep', 'research'];
   const ALLOWED_FILTERS = ['free', 'opensource', 'api'];
   const BROADEN_FILTER_ORDER = ['opensource', 'api', 'free'];
   const ALLOWED_CATEGORIES = ['Coding', 'Writing', 'Image & Video', 'Research', 'Productivity'];
@@ -318,6 +349,14 @@
   let hasSessionTurns = false;
   let cachedLandingNode = null;
   let setEngineController = null;
+
+  function normalizeEngineValue(rawEngine, fallback) {
+    if (typeof rawEngine === 'string') {
+      const cleaned = rawEngine.trim().toLowerCase();
+      if (ALLOWED_ENGINES.includes(cleaned)) return cleaned;
+    }
+    return ALLOWED_ENGINES.includes(fallback) ? fallback : 'fast';
+  }
 
   function sanitizeQueryText(raw) {
     if (typeof raw !== 'string') return '';
@@ -361,7 +400,7 @@
     try {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return fallback;
-      const eng = parsed.engine === 'deep' || parsed.engine === 'fast' ? parsed.engine : 'fast';
+      const eng = normalizeEngineValue(parsed.engine, 'fast');
       return {
         sid: typeof parsed.sid === 'string' ? parsed.sid.trim() : '',
         q: sanitizeQueryText(parsed.q || ''),
@@ -395,7 +434,7 @@
     }
 
     const rawEngine = (params.get('engine') || '').trim().toLowerCase();
-    const explicitEngine = rawEngine === 'fast' || rawEngine === 'deep';
+    const explicitEngine = ALLOWED_ENGINES.includes(rawEngine);
     if (params.has('engine') && !explicitEngine) {
       hadMalformedParams = true;
     }
@@ -427,14 +466,14 @@
   function buildDiscoveryUrl(q, engine, filters, category) {
     const params = new URLSearchParams();
     const cleanQ = sanitizeQueryText(q || '');
-    const normEngine = engine === 'fast' || engine === 'deep' ? engine : 'fast';
+    const normEngine = normalizeEngineValue(engine, 'fast');
     const normFilters = normalizeFilterList(filters);
     const normCategory = normalizeCategoryValue(category);
 
     if (cleanQ) {
       params.set('q', cleanQ);
     }
-    if (cleanQ || normEngine === 'deep') {
+    if (cleanQ || normEngine === 'deep' || normEngine === 'research') {
       params.set('engine', normEngine);
     }
     if (normFilters.length > 0) {
@@ -457,7 +496,7 @@
     const rawEngine = Object.prototype.hasOwnProperty.call(opts, 'engine')
       ? opts.engine
       : (engineInput ? engineInput.value : 'fast');
-    const engine = rawEngine === 'fast' || rawEngine === 'deep' ? rawEngine : 'fast';
+    const engine = normalizeEngineValue(rawEngine, 'fast');
     const filters = Object.prototype.hasOwnProperty.call(opts, 'filters')
       ? normalizeFilterList(opts.filters)
       : normalizeFilterList(Array.from(activeFilters));
@@ -493,7 +532,7 @@
     if (!payload) return null;
     const cleanQ = sanitizeQueryText(payload.q || '');
     if (!cleanQ) return null;
-    const normEngine = payload.engine === 'fast' || payload.engine === 'deep' ? payload.engine : 'fast';
+    const normEngine = normalizeEngineValue(payload.engine, 'fast');
     const currentFilters = normalizeFilterList(payload.filters);
     const currentCategory = normalizeCategoryValue(payload.category);
 
@@ -569,7 +608,7 @@
     if (!node || !recoveryPayload || !sanitizeQueryText(recoveryPayload.q || '')) return;
     recoveryMetadataMap.set(node, {
       q: sanitizeQueryText(recoveryPayload.q),
-      engine: recoveryPayload.engine === 'deep' ? 'deep' : 'fast',
+      engine: normalizeEngineValue(recoveryPayload.engine, 'fast'),
       filters: normalizeFilterList(recoveryPayload.filters),
       category: normalizeCategoryValue(recoveryPayload.category),
     });
@@ -587,7 +626,7 @@
       if (!parsed || typeof parsed !== 'object') return null;
       const normalized = {
         q: sanitizeQueryText(parsed.q || ''),
-        engine: parsed.engine === 'deep' ? 'deep' : 'fast',
+        engine: normalizeEngineValue(parsed.engine, 'fast'),
         filters: normalizeFilterList(parsed.filters),
         category: normalizeCategoryValue(parsed.category),
       };
@@ -702,7 +741,7 @@
     pulse.className = 'h-stage__pulse';
     pulse.setAttribute('aria-hidden', 'true');
     const label = document.createElement('span');
-    label.textContent = 'Searching web…';
+    label.textContent = engine === 'research' ? 'Querying ChromaDB & Neo4j graph…' : 'Searching web…';
     status.appendChild(pulse);
     status.appendChild(label);
 
@@ -716,16 +755,24 @@
 
     const stepsBar = document.createElement('div');
     stepsBar.className = 'h-stage__steps';
-    const stepDefs = engine === 'fast'
-      ? [
-          { key: 'searching', text: 'Search web' },
-          { key: 'drafting', text: 'Draft response' },
-        ]
-      : [
-          { key: 'searching', text: 'Search web' },
-          { key: 'drafting', text: 'Draft models' },
-          { key: 'fusing', text: 'Fuse results' },
-        ];
+    let stepDefs;
+    if (engine === 'fast') {
+      stepDefs = [
+        { key: 'searching', text: 'Search web' },
+        { key: 'drafting', text: 'Draft response' },
+      ];
+    } else if (engine === 'research') {
+      stepDefs = [
+        { key: 'searching', text: 'ChromaDB + Neo4j' },
+        { key: 'fusing', text: 'Drift RRF rank' },
+      ];
+    } else {
+      stepDefs = [
+        { key: 'searching', text: 'Search web' },
+        { key: 'drafting', text: 'Draft models' },
+        { key: 'fusing', text: 'Fuse results' },
+      ];
+    }
 
     const stepNodes = {};
     stepDefs.forEach(def => {
@@ -827,7 +874,7 @@
     const compareKey = normUrl || ('name:' + name.toLowerCase().replace(/\s+/g, ' ').trim());
     const pmRaw = typeof raw.pricing_model === 'string' ? raw.pricing_model.trim().toLowerCase() : 'unknown';
 
-    return {
+    const out = {
       compareKey,
       name,
       url,
@@ -841,6 +888,16 @@
       cons: Array.isArray(raw.cons) ? raw.cons.filter(c => typeof c === 'string' && c.trim()).slice(0, 3) : [],
       tagline: String(raw.tagline || '').trim(),
     };
+    if (raw.research_meta && typeof raw.research_meta === 'object') {
+      out.research_meta = {
+        tool_id: String(raw.research_meta.tool_id || '').trim(),
+        drift_score: Number(raw.research_meta.drift_score || 0),
+        health_status: String(raw.research_meta.health_status || 'ACTIVE').toUpperCase(),
+        license: String(raw.research_meta.license || '').trim(),
+        developer: String(raw.research_meta.developer || '').trim(),
+      };
+    }
+    return out;
   }
 
   function getCardCompareMetadata(card) {
@@ -1094,6 +1151,27 @@
       evalRow.appendChild(cell);
     });
     grid.appendChild(evalRow);
+
+    if (compareSelected.some(t => Boolean(t.research_meta))) {
+      const driftRow = makeRow();
+      driftRow.appendChild(makeLabelCell('Graph Health', false));
+      compareSelected.forEach(tool => {
+        const cell = document.createElement('div');
+        cell.className = 'h-compare-cell';
+        cell.setAttribute('role', 'cell');
+        if (tool.research_meta) {
+          const hs = String(tool.research_meta.health_status || 'ACTIVE').toUpperCase();
+          const badge = document.createElement('span');
+          badge.className = 'h-drift-badge h-drift-badge--' + hs.toLowerCase() + ' tabular-nums';
+          badge.textContent = `${hs} · Drift ${Number(tool.research_meta.drift_score || 0).toFixed(2)}`;
+          cell.appendChild(badge);
+        } else {
+          cell.textContent = '—';
+        }
+        driftRow.appendChild(cell);
+      });
+      grid.appendChild(driftRow);
+    }
   }
 
   function renderCompareUI() {
@@ -1242,6 +1320,325 @@
     return wrap;
   }
 
+  /* ═══════════════════════════════════════════════════════════
+     RESEARCH TELEMETRY & PILLAR 3 COUNTERFACTUAL DETOUR DIALOG
+     ═══════════════════════════════════════════════════════════ */
+  let detourState = {
+    open: false,
+    toolId: '',
+    toolName: '',
+    openSourceOnly: false,
+    triggerEl: null,
+    reqSeq: 0,
+  };
+
+  function createResearchTelemetryNode(telemetry) {
+    if (!telemetry || typeof telemetry !== 'object') return null;
+    const bar = document.createElement('div');
+    bar.className = 'h-research-telemetry';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Graph-RAG quality telemetry');
+
+    const metricsWrap = document.createElement('div');
+    metricsWrap.className = 'h-research-telemetry__metrics';
+
+    const zrrPct = Number(telemetry.zrr || 0) * 100;
+    const ossPct = Math.round(Number(telemetry.oss_ratio || 0) * 100);
+    const entropy = Number(telemetry.dev_entropy || 0);
+
+    function addMetric(labelText, valText, toneClass) {
+      const item = document.createElement('span');
+      item.className = 'h-research-telemetry__item tabular-nums';
+      const lbl = document.createElement('span');
+      lbl.className = 'h-research-telemetry__label';
+      lbl.textContent = labelText;
+      const val = document.createElement('span');
+      val.className = 'h-research-telemetry__val' + (toneClass ? ' ' + toneClass : '');
+      val.textContent = valText;
+      item.appendChild(lbl);
+      item.appendChild(val);
+      metricsWrap.appendChild(item);
+    }
+
+    const zrrTone = zrrPct === 0 ? 'is-good' : (zrrPct < 25 ? 'is-warn' : 'is-danger');
+    addMetric('ZRR', zrrPct.toFixed(1) + '%', zrrTone);
+    addMetric('OSS Ratio', ossPct + '%', '');
+    addMetric('Dev Entropy', entropy.toFixed(2) + ' bits', '');
+
+    const refreshBtn = document.createElement('button');
+    refreshBtn.type = 'button';
+    refreshBtn.className = 'h-research-telemetry__refresh';
+    refreshBtn.setAttribute('aria-label', 'Refresh Neo4j graph metadata');
+    refreshBtn.textContent = 'Refresh Graph';
+
+    bar.appendChild(metricsWrap);
+    bar.appendChild(refreshBtn);
+    return bar;
+  }
+
+  async function handleRefreshResearchGraph(btn) {
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'Refreshing…';
+    try {
+      const res = await fetch('/api/research/refresh', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        btn.textContent = 'Refresh failed';
+      } else {
+        const count = typeof data.tool_count === 'number' ? data.tool_count : '';
+        btn.textContent = count ? `Refreshed (${count})` : 'Refreshed';
+      }
+    } catch {
+      btn.textContent = 'Refresh failed';
+    } finally {
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Refresh Graph';
+      }, 1800);
+    }
+  }
+
+  function closeDetourModal(restoreFocus) {
+    const modal = document.getElementById('detourModal');
+    const backdrop = document.getElementById('detourBackdrop');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.hidden = true;
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.hidden = true;
+    }
+    const prevTrigger = detourState.triggerEl;
+    detourState.open = false;
+    detourState.triggerEl = null;
+    if (restoreFocus && prevTrigger && document.contains(prevTrigger)) {
+      prevTrigger.focus();
+    }
+  }
+
+  function renderDetourLoading(bodyEl) {
+    bodyEl.textContent = '';
+    for (let i = 0; i < 2; i++) {
+      const skel = document.createElement('div');
+      skel.className = 'h-detour-skel';
+      const l1 = document.createElement('div');
+      l1.className = 'h-skeleton h-detour-skel__title';
+      const l2 = document.createElement('div');
+      l2.className = 'h-skeleton h-detour-skel__line';
+      skel.appendChild(l1);
+      skel.appendChild(l2);
+      bodyEl.appendChild(skel);
+    }
+  }
+
+  function renderDetourResults(bodyEl, payload) {
+    bodyEl.textContent = '';
+    const detours = Array.isArray(payload && payload.detours) ? payload.detours : [];
+    const metaEl = document.getElementById('detourMetaText');
+    if (metaEl) {
+      const ms = payload && typeof payload.latency_ms === 'number' ? `${payload.latency_ms}ms` : '';
+      metaEl.textContent = detours.length
+        ? `${detours.length} active detour${detours.length === 1 ? '' : 's'}${ms ? ' · ' + ms : ''}`
+        : (ms || '');
+    }
+
+    if (detours.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'h-detour-empty';
+      empty.textContent = detourState.openSourceOnly
+        ? 'No active open-source detours found in the graph. Try turning off Open-Source Only.'
+        : 'No active counterfactual detours found for this tool in Neo4j.';
+      bodyEl.appendChild(empty);
+      return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'h-detour-list';
+
+    detours.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'h-detour-item';
+
+      const top = document.createElement('div');
+      top.className = 'h-detour-item__top';
+
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'h-detour-item__title';
+      if (isSafeHttpUrl(d.url)) {
+        const link = document.createElement('a');
+        link.href = d.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'h-detour-item__link';
+        link.textContent = d.name || 'Alternative Tool';
+        nameWrap.appendChild(link);
+      } else {
+        const span = document.createElement('span');
+        span.textContent = d.name || 'Alternative Tool';
+        nameWrap.appendChild(span);
+      }
+
+      const hs = String(d.health_status || 'ACTIVE').toUpperCase();
+      const badge = document.createElement('span');
+      badge.className = 'h-drift-badge h-drift-badge--' + hs.toLowerCase() + ' tabular-nums';
+      badge.textContent = `${hs} · Drift ${Number(d.drift_score || 0).toFixed(2)}`;
+
+      top.appendChild(nameWrap);
+      top.appendChild(badge);
+      card.appendChild(top);
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'h-detour-item__meta';
+
+      const hopPill = document.createElement('span');
+      const isOneHop = String(d.hop_type || '').startsWith('1-hop');
+      hopPill.className = 'h-detour-hop ' + (isOneHop ? 'h-detour-hop--direct' : 'h-detour-hop--task');
+      hopPill.textContent = d.hop_type || (isOneHop ? '1-hop Direct' : '2-hop Task Equivalent');
+      metaRow.appendChild(hopPill);
+
+      if (d.is_open_source === true) {
+        const ossTag = document.createElement('span');
+        ossTag.className = 'h-tag h-tag--accent';
+        ossTag.textContent = 'Open Source';
+        metaRow.appendChild(ossTag);
+      }
+      if (d.license && d.license !== 'Unknown') {
+        const licSpan = document.createElement('span');
+        licSpan.className = 'h-detour-item__sub';
+        licSpan.textContent = d.license;
+        metaRow.appendChild(licSpan);
+      }
+      if (d.developer && d.developer !== 'Unknown') {
+        const devSpan = document.createElement('span');
+        devSpan.className = 'h-detour-item__sub';
+        devSpan.textContent = `by ${d.developer}`;
+        metaRow.appendChild(devSpan);
+      }
+      card.appendChild(metaRow);
+
+      if (d.graph_path) {
+        const pathEl = document.createElement('div');
+        pathEl.className = 'h-detour-path';
+        pathEl.textContent = d.graph_path;
+        card.appendChild(pathEl);
+      }
+
+      if (d.reason) {
+        const reasonEl = document.createElement('p');
+        reasonEl.className = 'h-detour-item__reason';
+        reasonEl.textContent = d.reason;
+        card.appendChild(reasonEl);
+      }
+
+      const integrations = Array.isArray(d.shared_integrations) ? d.shared_integrations.filter(Boolean) : [];
+      if (integrations.length > 0) {
+        const intWrap = document.createElement('div');
+        intWrap.className = 'h-detour-integrations';
+        const intLabel = document.createElement('span');
+        intLabel.className = 'h-detour-integrations__label';
+        intLabel.textContent = 'Shared stack:';
+        intWrap.appendChild(intLabel);
+        integrations.forEach(intName => {
+          const chip = document.createElement('span');
+          chip.className = 'h-detour-integrations__chip';
+          chip.textContent = intName;
+          intWrap.appendChild(chip);
+        });
+        card.appendChild(intWrap);
+      }
+
+      list.appendChild(card);
+    });
+
+    bodyEl.appendChild(list);
+  }
+
+  async function fetchDetourResults() {
+    const bodyEl = document.getElementById('detourModalBody');
+    const metaEl = document.getElementById('detourMetaText');
+    if (!bodyEl) return;
+
+    const seq = ++detourState.reqSeq;
+    if (metaEl) metaEl.textContent = 'Querying Neo4j…';
+    renderDetourLoading(bodyEl);
+
+    try {
+      const res = await fetch('/api/research/detour', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool_name: detourState.toolName,
+          tool_id: detourState.toolId,
+          open_source_only: detourState.openSourceOnly,
+        }),
+      });
+      if (seq !== detourState.reqSeq) return;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (data && typeof data.error === 'string' && data.error) || 'Failed to query counterfactual detours.';
+        if (metaEl) metaEl.textContent = '';
+        bodyEl.textContent = '';
+        const err = document.createElement('div');
+        err.className = 'h-detour-error';
+        err.setAttribute('role', 'alert');
+        err.textContent = msg;
+        bodyEl.appendChild(err);
+        return;
+      }
+      renderDetourResults(bodyEl, data);
+    } catch {
+      if (seq !== detourState.reqSeq) return;
+      if (metaEl) metaEl.textContent = '';
+      bodyEl.textContent = '';
+      const err = document.createElement('div');
+      err.className = 'h-detour-error';
+      err.setAttribute('role', 'alert');
+      err.textContent = 'Network error querying Neo4j AuraDB detours. Please try again.';
+      bodyEl.appendChild(err);
+    }
+  }
+
+  function openDetourModal(triggerBtn, toolId, toolName) {
+    const modal = document.getElementById('detourModal');
+    const backdrop = document.getElementById('detourBackdrop');
+    const titleEl = document.getElementById('detourModalTitle');
+    const ossToggle = document.getElementById('detourOssToggle');
+    if (!modal || !backdrop) return;
+
+    closeCollectionPicker(false);
+    closeFilterSheet();
+    closeSettingsPopover();
+
+    detourState.open = true;
+    detourState.toolId = String(toolId || '').trim();
+    detourState.toolName = String(toolName || '').trim();
+    detourState.triggerEl = triggerBtn || null;
+    if (ossToggle) {
+      detourState.openSourceOnly = Boolean(ossToggle.checked);
+    }
+    if (titleEl) {
+      titleEl.textContent = detourState.toolName
+        ? `Active Detours for ${detourState.toolName}`
+        : 'Active Detours';
+    }
+
+    backdrop.hidden = false;
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => {
+      backdrop.classList.add('open');
+      modal.classList.add('open');
+    });
+
+    const closeBtn = document.getElementById('detourCloseBtn');
+    if (closeBtn) setTimeout(() => closeBtn.focus(), 50);
+
+    fetchDetourResults();
+  }
+
   function initCompareAndFollowups() {
     const canvas = document.querySelector('.h-canvas');
     if (canvas) {
@@ -1250,6 +1647,21 @@
         if (compareBtn) {
           e.preventDefault();
           toggleCardCompare(compareBtn);
+          return;
+        }
+        const detourBtn = e.target.closest('.h-detour-trigger');
+        if (detourBtn) {
+          e.preventDefault();
+          const card = detourBtn.closest('.h-card');
+          const toolId = detourBtn.dataset.toolId || (card && card.dataset.toolId) || '';
+          const toolName = detourBtn.dataset.toolName || (card && card.dataset.toolName) || '';
+          openDetourModal(detourBtn, toolId, toolName);
+          return;
+        }
+        const refreshBtn = e.target.closest('.h-research-telemetry__refresh');
+        if (refreshBtn) {
+          e.preventDefault();
+          handleRefreshResearchGraph(refreshBtn);
           return;
         }
         const retryBtn = e.target.closest('.h-recovery__btn--retry');
@@ -1306,6 +1718,18 @@
     if (barClearBtn) barClearBtn.addEventListener('click', () => clearCompareSelection(true));
     if (clearBtn) clearBtn.addEventListener('click', () => clearCompareSelection(true));
     if (closeBtn) closeBtn.addEventListener('click', () => closeCompareStrip(true));
+
+    const detourCloseBtn = document.getElementById('detourCloseBtn');
+    const detourBackdrop = document.getElementById('detourBackdrop');
+    const detourOssToggle = document.getElementById('detourOssToggle');
+    if (detourCloseBtn) detourCloseBtn.addEventListener('click', () => closeDetourModal(true));
+    if (detourBackdrop) detourBackdrop.addEventListener('click', () => closeDetourModal(true));
+    if (detourOssToggle) {
+      detourOssToggle.addEventListener('change', () => {
+        detourState.openSourceOnly = Boolean(detourOssToggle.checked);
+        if (detourState.open) fetchDetourResults();
+      });
+    }
 
     window.addEventListener('resize', positionCompareRoot);
     syncCompareCardsUI();
@@ -1542,6 +1966,45 @@
     }
     card.appendChild(tagsWrap);
 
+    if (item && item.research_meta && typeof item.research_meta === 'object') {
+      const rm = item.research_meta;
+      const hs = String(rm.health_status || 'ACTIVE').toUpperCase();
+      card.dataset.toolId = String(rm.tool_id || '');
+      card.dataset.toolName = displayName;
+
+      const rBar = document.createElement('div');
+      rBar.className = 'h-card__research-bar';
+
+      const driftBadge = document.createElement('span');
+      driftBadge.className = 'h-drift-badge h-drift-badge--' + hs.toLowerCase() + ' tabular-nums';
+      driftBadge.textContent = `${hs} · Drift ${Number(rm.drift_score || 0).toFixed(2)}`;
+      rBar.appendChild(driftBadge);
+
+      if (rm.developer) {
+        const metaInfo = document.createElement('span');
+        metaInfo.className = 'h-card__research-meta';
+        metaInfo.textContent = rm.license && rm.license !== 'Unknown'
+          ? `${rm.developer} · ${rm.license}`
+          : rm.developer;
+        rBar.appendChild(metaInfo);
+      }
+      card.appendChild(rBar);
+
+      if (rm.detour_eligible !== false) {
+        const dRow = document.createElement('div');
+        dRow.className = 'h-card__detour-row';
+        const dBtn = document.createElement('button');
+        dBtn.type = 'button';
+        dBtn.className = 'h-detour-trigger' + (hs === 'STALE' || hs === 'ZOMBIE' ? ' h-detour-trigger--alert' : '');
+        dBtn.dataset.toolId = String(rm.tool_id || '');
+        dBtn.dataset.toolName = displayName;
+        dBtn.setAttribute('aria-label', 'Find active detour for ' + displayName);
+        dBtn.textContent = 'Find Active Detour';
+        dRow.appendChild(dBtn);
+        card.appendChild(dRow);
+      }
+    }
+
     return card;
   }
 
@@ -1672,7 +2135,7 @@
     const rawEngine = Object.prototype.hasOwnProperty.call(opts, 'engine')
       ? opts.engine
       : (engineInput ? engineInput.value : 'fast');
-    const engine = rawEngine === 'fast' || rawEngine === 'deep' ? rawEngine : 'fast';
+    const engine = normalizeEngineValue(rawEngine, 'fast');
     const filters = Object.prototype.hasOwnProperty.call(opts, 'filters')
       ? normalizeFilterList(opts.filters)
       : normalizeFilterList(Array.from(activeFilters));
@@ -1794,6 +2257,10 @@
 
           const snippets = Array.isArray(payload.snippets) ? payload.snippets : [];
           if (snippets.length > 0) {
+            if (payload.engine === 'research' && payload.research_telemetry) {
+              const telemetryNode = createResearchTelemetryNode(payload.research_telemetry);
+              if (telemetryNode) pending.bodySlot.appendChild(telemetryNode);
+            }
             const sectionLabel = document.createElement('div');
             sectionLabel.className = 'h-ai-response__section-label';
             sectionLabel.textContent = 'Recommended Tools';
@@ -3113,7 +3580,7 @@
     if (Object.prototype.hasOwnProperty.call(state, 'filters') || Object.prototype.hasOwnProperty.call(state, 'category')) {
       applyFilterAndCategoryState(state.filters, state.category);
     }
-    if (setEngineController && (state.engine === 'fast' || state.engine === 'deep')) {
+    if (setEngineController && ALLOWED_ENGINES.includes(state.engine)) {
       setEngineController(state.engine, { persist: opts.persistEngine !== false });
     }
     if (Object.prototype.hasOwnProperty.call(state, 'q')) {
@@ -3182,15 +3649,15 @@
     const opts = engineOpts || {};
     const engineInput = document.getElementById('engineInput');
     const savedEngine = localStorage.getItem(ENGINE_KEY);
-    const fallbackSaved = savedEngine === 'deep' || savedEngine === 'fast'
+    const fallbackSaved = ALLOWED_ENGINES.includes(savedEngine)
       ? savedEngine
-      : (engineInput && engineInput.value) || 'fast';
-    const activeInitial = initialEngineOverride === 'deep' || initialEngineOverride === 'fast'
+      : normalizeEngineValue(engineInput && engineInput.value, 'fast');
+    const activeInitial = ALLOWED_ENGINES.includes(initialEngineOverride)
       ? initialEngineOverride
       : fallbackSaved;
 
     function setEngine(eng, setOpts) {
-      const norm = eng === 'deep' ? 'deep' : 'fast';
+      const norm = normalizeEngineValue(eng, 'fast');
       const innerOpts = setOpts || {};
       if (engineInput) engineInput.value = norm;
       if (innerOpts.persist !== false) {
@@ -3291,6 +3758,10 @@
       }
 
       if (e.key === 'Escape') {
+        if (detourState.open) {
+          closeDetourModal(true);
+          return;
+        }
         if (pickerState.open) {
           closeCollectionPicker(true);
           return;
@@ -3348,7 +3819,7 @@
     const initialHydrated = getInitialHydratedState();
     const initialUrl = parseUrlSearchState(window.location.search);
     const savedEngine = localStorage.getItem(ENGINE_KEY);
-    const savedValidEngine = savedEngine === 'deep' || savedEngine === 'fast' ? savedEngine : null;
+    const savedValidEngine = ALLOWED_ENGINES.includes(savedEngine) ? savedEngine : null;
 
     let initialEngine = 'fast';
     if (initialUrl.explicitEngine && initialUrl.engine) {
@@ -3404,9 +3875,9 @@
         : parseUrlSearchState(window.location.search);
       const cleanState = {
         q: sanitizeQueryText(rawState.q || ''),
-        engine: rawState.engine === 'deep' || rawState.engine === 'fast'
+        engine: ALLOWED_ENGINES.includes(rawState.engine)
           ? rawState.engine
-          : (localStorage.getItem(ENGINE_KEY) === 'deep' ? 'deep' : 'fast'),
+          : normalizeEngineValue(localStorage.getItem(ENGINE_KEY), 'fast'),
         filters: normalizeFilterList(rawState.filters),
         category: normalizeCategoryValue(rawState.category),
       };

@@ -24,10 +24,6 @@ body {
   line-height: var(--h-lh-base);
   color: var(--h-text-primary);
   background-color: var(--h-bg-primary);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 20% 0%, var(--h-bg-ambient-1), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 85% 100%, var(--h-bg-ambient-2), transparent 70%);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -98,6 +94,32 @@ html.h-theme-transition svg {
     stroke var(--h-theme-duration) var(--h-theme-ease);
 }
 
+html.is-theme-switching,
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
+}
+
+@keyframes heraviaViewFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+::view-transition-group(root) {
+  animation-duration: 180ms;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: heraviaViewFadeIn 180ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+
 /* ── Full-screen ambient background ── */
 .h-ambient {
   position: fixed;
@@ -105,29 +127,43 @@ html.h-theme-transition svg {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, var(--h-bg-ambient-1), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 85% 100%, var(--h-bg-ambient-2), transparent 70%);
 }
 .h-ambient__orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(110px);
 }
 .h-ambient__orb--violet {
-  width: 55vw;
-  height: 55vw;
-  max-width: 720px;
-  max-height: 720px;
-  top: -18%;
-  left: -8%;
-  background: radial-gradient(circle, var(--h-accent-glow) 0%, transparent 70%);
+  width: 68vw;
+  height: 68vw;
+  max-width: 920px;
+  max-height: 920px;
+  top: -24%;
+  left: -14%;
+  background: radial-gradient(
+    circle,
+    var(--h-accent-glow) 0%,
+    rgba(139, 149, 246, 0.08) 32%,
+    rgba(139, 149, 246, 0.025) 56%,
+    transparent 74%
+  );
 }
 .h-ambient__orb--cyan {
-  width: 45vw;
-  height: 45vw;
-  max-width: 600px;
-  max-height: 600px;
-  bottom: -15%;
-  right: -5%;
-  background: radial-gradient(circle, var(--h-accent-glow-cyan) 0%, transparent 70%);
+  width: 58vw;
+  height: 58vw;
+  max-width: 780px;
+  max-height: 780px;
+  bottom: -22%;
+  right: -10%;
+  background: radial-gradient(
+    circle,
+    var(--h-accent-glow-cyan) 0%,
+    rgba(103, 213, 232, 0.06) 32%,
+    rgba(103, 213, 232, 0.018) 56%,
+    transparent 74%
+  );
 }
 [data-graphics="minimal"] .h-ambient__orb {
   display: none;

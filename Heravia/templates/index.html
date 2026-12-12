@@ -56,8 +56,12 @@
             </div>
 
             <div class="h-topbar__engine" role="group" aria-label="Discovery engine">
-                <button class="h-topbar__engine-opt {% if engine != 'deep' %}active{% endif %}" type="button" data-engine="fast" aria-pressed="{{ 'true' if engine != 'deep' else 'false' }}">Heravia Fast</button>
+                <button class="h-topbar__engine-opt {% if engine not in ('deep', 'research') %}active{% endif %}" type="button" data-engine="fast" aria-pressed="{{ 'true' if engine not in ('deep', 'research') else 'false' }}">Heravia Fast</button>
                 <button class="h-topbar__engine-opt {% if engine == 'deep' %}active{% endif %}" type="button" data-engine="deep" aria-pressed="{{ 'true' if engine == 'deep' else 'false' }}">Deep Discovery</button>
+                <button class="h-topbar__engine-opt {% if engine == 'research' %}active{% endif %}" type="button" data-engine="research" aria-pressed="{{ 'true' if engine == 'research' else 'false' }}" aria-label="Heravia Research (Graph + Drift)">
+                    <span>Heravia Research</span>
+                    <span class="h-engine-tag">Graph + Drift</span>
+                </button>
             </div>
 
             <div class="h-topbar__right">
@@ -76,8 +80,9 @@
             <div class="h-settings-popover__panel">
                 <div class="h-settings-popover__mobile-engine">
                     <div class="h-settings-popover__engine-group" role="group" aria-label="Discovery engine">
-                        <button class="h-topbar__engine-opt {% if engine != 'deep' %}active{% endif %}" type="button" data-engine="fast" aria-pressed="{{ 'true' if engine != 'deep' else 'false' }}">Fast</button>
+                        <button class="h-topbar__engine-opt {% if engine not in ('deep', 'research') %}active{% endif %}" type="button" data-engine="fast" aria-pressed="{{ 'true' if engine not in ('deep', 'research') else 'false' }}">Fast</button>
                         <button class="h-topbar__engine-opt {% if engine == 'deep' %}active{% endif %}" type="button" data-engine="deep" aria-pressed="{{ 'true' if engine == 'deep' else 'false' }}">Deep</button>
+                        <button class="h-topbar__engine-opt {% if engine == 'research' %}active{% endif %}" type="button" data-engine="research" aria-pressed="{{ 'true' if engine == 'research' else 'false' }}" aria-label="Heravia Research (Graph + Drift)" title="Heravia Research (Graph + Drift)">Research</button>
                     </div>
                 </div>
                 <button class="h-settings-popover__item" type="button" data-action="toggle-theme" role="menuitem">
@@ -308,10 +313,32 @@
                             {% endif %}
 
                             {% if turn.snippets %}
+                            {% if turn.engine == 'research' and turn.research_telemetry %}
+                            {% set tel = turn.research_telemetry %}
+                            {% set zrr_pct = ((tel.zrr or 0) * 100) %}
+                            {% set oss_pct = ((tel.oss_ratio or 0) * 100) %}
+                            <div class="h-research-telemetry" role="region" aria-label="Graph-RAG quality telemetry">
+                                <div class="h-research-telemetry__metrics">
+                                    <span class="h-research-telemetry__item tabular-nums">
+                                        <span class="h-research-telemetry__label">ZRR</span>
+                                        <span class="h-research-telemetry__val {{ 'is-good' if zrr_pct == 0 else ('is-warn' if zrr_pct < 25 else 'is-danger') }}">{{ "%.1f"|format(zrr_pct) }}%</span>
+                                    </span>
+                                    <span class="h-research-telemetry__item tabular-nums">
+                                        <span class="h-research-telemetry__label">OSS Ratio</span>
+                                        <span class="h-research-telemetry__val">{{ oss_pct|round|int }}%</span>
+                                    </span>
+                                    <span class="h-research-telemetry__item tabular-nums">
+                                        <span class="h-research-telemetry__label">Dev Entropy</span>
+                                        <span class="h-research-telemetry__val">{{ "%.2f"|format(tel.dev_entropy or 0) }} bits</span>
+                                    </span>
+                                </div>
+                                <button class="h-research-telemetry__refresh" type="button" aria-label="Refresh Neo4j graph metadata">Refresh Graph</button>
+                            </div>
+                            {% endif %}
                             <div class="h-ai-response__section-label">Recommended Tools</div>
                             <div class="h-cards h-cards--grid" role="list" aria-label="Recommended tools">
                                 {% for item in turn.snippets %}
-                                <article class="h-card" role="listitem" data-compare="{{ serialize_compare_card(item) | tojson | forceescape }}">
+                                <article class="h-card" role="listitem" data-compare="{{ serialize_compare_card(item) | tojson | forceescape }}"{% if item.research_meta %} data-tool-id="{{ item.research_meta.tool_id }}" data-tool-name="{{ item.name or item.title }}"{% endif %}>
                                     <div class="h-card__header">
                                         <div class="h-card__icon" aria-hidden="true">
                                             <img src="https://www.google.com/s2/favicons?domain={{ item.domain or item.url or '' }}&sz=64"
@@ -419,6 +446,27 @@
                                         <span class="h-tag h-tag--accent">Web Result</span>
                                         {% endif %}
                                     </div>
+                                    {% if item.research_meta %}
+                                    {% set rm = item.research_meta %}
+                                    {% set hs = (rm.health_status or 'ACTIVE')|upper %}
+                                    <div class="h-card__research-bar">
+                                        <span class="h-drift-badge h-drift-badge--{{ hs|lower }} tabular-nums">{{ hs }} · Drift {{ "%.2f"|format(rm.drift_score or 0) }}</span>
+                                        {% if rm.developer %}
+                                        <span class="h-card__research-meta">{{ rm.developer }}{% if rm.license and rm.license != 'Unknown' %} · {{ rm.license }}{% endif %}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if rm.detour_eligible is not sameas false %}
+                                    <div class="h-card__detour-row">
+                                        <button class="h-detour-trigger{{ ' h-detour-trigger--alert' if hs in ('STALE', 'ZOMBIE') else '' }}"
+                                                type="button"
+                                                data-tool-id="{{ rm.tool_id }}"
+                                                data-tool-name="{{ item.name or item.title }}"
+                                                aria-label="Find active detour for {{ item.name or item.title }}">
+                                            Find Active Detour
+                                        </button>
+                                    </div>
+                                    {% endif %}
+                                    {% endif %}
                                 </article>
                                 {% endfor %}
                             </div>
@@ -470,6 +518,27 @@
             </section>
         </div>
         <div class="sr-only" id="compareLiveStatus" role="status" aria-live="polite"></div>
+
+        <!-- ═══ Pillar 3 Counterfactual Detour Dialog ═══ -->
+        <div class="h-detour-backdrop" id="detourBackdrop" hidden></div>
+        <section class="h-detour-modal" id="detourModal" role="dialog" aria-modal="true" aria-labelledby="detourModalTitle" aria-hidden="true" hidden>
+            <header class="h-detour-modal__head">
+                <div class="h-detour-modal__title-wrap">
+                    <span class="h-detour-modal__eyebrow">Counterfactual Graph Detours</span>
+                    <h2 class="h-detour-modal__title" id="detourModalTitle">Active Detours</h2>
+                </div>
+                <button class="h-detour-modal__close" type="button" id="detourCloseBtn" aria-label="Close detours dialog">&times;</button>
+            </header>
+            <div class="h-detour-modal__controls">
+                <label class="h-detour-toggle" for="detourOssToggle">
+                    <input type="checkbox" id="detourOssToggle">
+                    <span class="h-detour-toggle__track" aria-hidden="true"><span class="h-detour-toggle__thumb"></span></span>
+                    <span class="h-detour-toggle__label">Open-Source Only</span>
+                </label>
+                <span class="h-detour-modal__meta tabular-nums" id="detourMetaText"></span>
+            </div>
+            <div class="h-detour-modal__body" id="detourModalBody"></div>
+        </section>
 
         <!-- ═══ Collection Picker Popover ═══ -->
         <div class="h-col-picker" id="collectionPicker" role="dialog" aria-modal="false" aria-label="Save tool to collection" aria-hidden="true" hidden>

@@ -157,7 +157,7 @@ FILTER_DISPLAY_LABELS = {
     'opensource': 'Open Source',
     'api': 'Has API',
 }
-ALLOWED_ENGINES = ('fast', 'deep')
+ALLOWED_ENGINES = ('fast', 'deep', 'research')
 ALLOWED_CATEGORIES = {
     '': '',
     'all': '',
@@ -772,7 +772,7 @@ def _serialize_compare_card(item):
     """Build explicit comparison payload from normalized card metadata (never scraped from DOM)."""
     if not isinstance(item, dict):
         return {}
-    return {
+    out = {
         "name": str(item.get("name") or item.get("title") or "").strip(),
         "url": _sanitize_url(item.get("url") or ""),
         "domain": str(item.get("domain") or "").strip(),
@@ -785,6 +785,19 @@ def _serialize_compare_card(item):
         "cons": [str(c).strip() for c in (item.get("cons") or [])[:3] if isinstance(c, str) and c.strip()],
         "tagline": str(item.get("tagline") or "").strip(),
     }
+    rm = item.get("research_meta")
+    if isinstance(rm, dict) and rm.get("health_status"):
+        out["research_meta"] = {
+            "tool_id": str(rm.get("tool_id") or "").strip(),
+            "drift_score": float(rm.get("drift_score", 0.0)),
+            "health_status": str(rm.get("health_status") or "ACTIVE").strip(),
+            "license": str(rm.get("license") or "").strip(),
+            "is_open_source": rm.get("is_open_source") if isinstance(rm.get("is_open_source"), bool) else None,
+            "developer": str(rm.get("developer") or "").strip(),
+            "rrf_score": float(rm["rrf_score"]) if isinstance(rm.get("rrf_score"), (int, float)) else None,
+            "detour_eligible": bool(rm.get("detour_eligible", True)),
+        }
+    return out
 
 
 app.jinja_env.globals["serialize_compare_card"] = _serialize_compare_card
@@ -1058,20 +1071,27 @@ def get_cached_response(cache_key):
     return None
 
 
-def set_cache(cache_key, answer, snippets, followups=None):
+def set_cache(cache_key, answer, snippets, followups=None, research_telemetry=None):
     with _cache_lock:
         if cache_key in cache:
             cache.move_to_end(cache_key)
         elif MAX_CACHE_ENTRIES > 0 and len(cache) >= MAX_CACHE_ENTRIES:
             cache.popitem(last=False)
-        cache[cache_key] = (
-            time.time(),
-            {
-                "answer": answer,
-                "snippets": snippets,
-                "followups": list(followups or []),
-            },
-        )
+        payload = {
+            "answer": answer,
+            "snippets": snippets,
+            "followups": list(followups or []),
+        }
+        if isinstance(research_telemetry, dict):
+            payload["research_telemetry"] = dict(research_telemetry)
+        cache[cache_key] = (time.time(), payload)
+
+
+def _clear_research_cache():
+    with _cache_lock:
+        keys = [k for k in list(cache.keys()) if isinstance(k, tuple) and k and k[0] == "research"]
+        for k in keys:
+            cache.pop(k, None)
 
 
 def _get_sid():
@@ -1519,12 +1539,174 @@ def _model_call_args(fn, base_args, context_summary):
     return base_args
 
 
+def _load_research_adapter():
+    try:
+        from src import research_adapter
+    except ImportError:
+        from Heravia.src import research_adapter
+    return research_adapter
+
+
+def _stream_research_events(clean_question, filters, category, t_start):
+    """Isolated Graph-RAG & Drift pipeline strictly gated to engine='research'."""
+
+    def _elapsed_ms():
+        return int((time.perf_counter() - t_start) * 1000)
+
+    if not clean_question:
+        total_ms = _elapsed_ms()
+        yield ("done", {
+            "stage": "done",
+            "cached": False,
+            "engine": "research",
+            "question": clean_question,
+            "effective_query": "",
+            "rewritten": False,
+            "filters": filters,
+            "category": category,
+            "answer": "No search results found.",
+            "snippets": [],
+            "followups": [],
+            "timings": {
+                "t_rewrite_ms": 0,
+                "t_serper_ms": 0,
+                "t_draft_parallel_ms": 0,
+                "t_fuse_ms": 0,
+                "t_total_ms": total_ms,
+            },
+            "elapsed_ms": total_ms,
+        })
+        return
+
+    adapter = _load_research_adapter()
+    epoch = adapter.get_research_cache_epoch()
+    cache_key = ("research", epoch, category, tuple(sorted(filters)), clean_question)
+    cached = get_cached_response(cache_key)
+    if cached:
+        total_ms = _elapsed_ms()
+        cached_snippets = cached["snippets"]
+        cached_followups = _normalize_followups(cached.get("followups"), has_results=bool(cached_snippets))
+        cached_telemetry = dict(cached.get("research_telemetry") or {})
+        if cached_telemetry:
+            cached_telemetry["meta_cached"] = True
+        logger.info("discovery_timing engine=research cached=true t_total_ms=%d", total_ms)
+        done_payload = {
+            "stage": "done",
+            "cached": True,
+            "engine": "research",
+            "question": clean_question,
+            "effective_query": clean_question,
+            "rewritten": False,
+            "filters": filters,
+            "category": category,
+            "answer": cached["answer"],
+            "snippets": cached_snippets,
+            "followups": cached_followups,
+            "timings": {
+                "t_rewrite_ms": 0,
+                "t_serper_ms": 0,
+                "t_draft_parallel_ms": 0,
+                "t_fuse_ms": 0,
+                "t_total_ms": total_ms,
+            },
+            "elapsed_ms": total_ms,
+        }
+        if cached_telemetry:
+            done_payload["research_telemetry"] = cached_telemetry
+        yield ("done", done_payload)
+        return
+
+    yield ("searching", {
+        "stage": "searching",
+        "engine": "research",
+        "effective_query": clean_question,
+        "rewritten": False,
+        "message": "Querying ChromaDB & Neo4j graph…",
+        "elapsed_ms": _elapsed_ms(),
+    })
+
+    try:
+        result = adapter.run_research_discovery(
+            clean_question,
+            filters=filters,
+            category=category,
+            top_k=6,
+        )
+    except adapter.ResearchUnavailableError as exc:
+        total_ms = _elapsed_ms()
+        logger.warning("Research discovery unavailable: %s", exc)
+        yield ("error", {
+            "stage": "error",
+            "engine": "research",
+            "effective_query": clean_question,
+            "rewritten": False,
+            "error": str(exc),
+            "elapsed_ms": total_ms,
+        })
+        return
+    except Exception as exc:
+        total_ms = _elapsed_ms()
+        logger.warning("Research discovery failed unexpectedly: %s", type(exc).__name__)
+        yield ("error", {
+            "stage": "error",
+            "engine": "research",
+            "effective_query": clean_question,
+            "rewritten": False,
+            "error": "Research Engine encountered an unexpected error. Switch to Fast or Deep Discovery to continue.",
+            "elapsed_ms": total_ms,
+        })
+        return
+
+    yield ("fusing", {
+        "stage": "fusing",
+        "engine": "research",
+        "message": "Running Drift-Penalized RRF & diversity re-ranking…",
+        "elapsed_ms": _elapsed_ms(),
+    })
+
+    cards = result.get("cards") or []
+    summary = result.get("summary") or "No search results found."
+    telemetry = result.get("research_telemetry") or {}
+    followups = _normalize_followups(result.get("followups"), has_results=bool(cards))
+
+    set_cache(cache_key, summary, cards, followups=followups, research_telemetry=telemetry)
+    total_ms = _elapsed_ms()
+    logger.info("discovery_timing engine=research cached=false status=ok t_total_ms=%d", total_ms)
+
+    yield ("done", {
+        "stage": "done",
+        "cached": False,
+        "engine": "research",
+        "question": clean_question,
+        "effective_query": clean_question,
+        "rewritten": False,
+        "filters": filters,
+        "category": category,
+        "answer": summary,
+        "snippets": cards,
+        "followups": followups,
+        "research_telemetry": telemetry,
+        "timings": {
+            "t_rewrite_ms": 0,
+            "t_serper_ms": 0,
+            "t_draft_parallel_ms": 0,
+            "t_fuse_ms": total_ms,
+            "t_total_ms": total_ms,
+        },
+        "elapsed_ms": total_ms,
+    })
+
+
 def _stream_discovery_events(question, engine="deep", filters=None, category="", sid=None, prior_turns=None, owner_id=None):
     """Core parallel discovery generator shared by POST /api/discover and POST /."""
     filters = list(filters or [])
     category = category or ""
     engine = engine if engine in ALLOWED_ENGINES else "deep"
     clean_question = (question or "").strip()
+
+    if engine == "research":
+        yield from _stream_research_events(clean_question, filters, category, time.perf_counter())
+        return
 
     # Read a snapshot copy before streaming so concurrent/aborted turns never mutate execution state
     if prior_turns is not None:
@@ -1945,8 +2127,8 @@ def _stream_discovery_events(question, engine="deep", filters=None, category="",
     })
 
 
-def _run_discovery_with_followups(question, engine="deep", filters=None, category="", sid=None, prior_turns=None, owner_id=None):
-    snippets, answer, followups = [], "", []
+def _run_discovery_with_telemetry(question, engine="deep", filters=None, category="", sid=None, prior_turns=None, owner_id=None):
+    snippets, answer, followups, research_telemetry = [], "", [], None
     for event_name, payload in _stream_discovery_events(
         question,
         engine=engine,
@@ -1960,10 +2142,26 @@ def _run_discovery_with_followups(question, engine="deep", filters=None, categor
             snippets = payload.get("snippets", [])
             answer = payload.get("answer", "")
             followups = payload.get("followups", [])
+            if isinstance(payload.get("research_telemetry"), dict):
+                research_telemetry = payload["research_telemetry"]
         elif event_name == "error":
             snippets = []
             answer = f"Error: {payload.get('error', 'Something went wrong while processing your query.')}"
             followups = []
+            research_telemetry = None
+    return snippets, answer, followups, research_telemetry
+
+
+def _run_discovery_with_followups(question, engine="deep", filters=None, category="", sid=None, prior_turns=None, owner_id=None):
+    snippets, answer, followups, _ = _run_discovery_with_telemetry(
+        question,
+        engine=engine,
+        filters=filters,
+        category=category,
+        sid=sid,
+        prior_turns=prior_turns,
+        owner_id=owner_id,
+    )
     return snippets, answer, followups
 
 
@@ -2067,6 +2265,7 @@ def _broaden_discovery_params(question, engine="deep", filters=None, category=""
             "label": f"Clear {norm_category} category and retry",
         }
 
+    # Never auto-switch 'research' to 'deep' or 'fast'; only relax filters/category cleanly.
     if norm_engine == "fast":
         return {
             "q": clean_q,
@@ -2090,7 +2289,7 @@ def _build_discovery_url(q="", engine="fast", filters=None, category=""):
 
     if clean_q:
         params.append(("q", clean_q))
-    if clean_q or norm_engine == "deep":
+    if clean_q or norm_engine in ("deep", "research"):
         params.append(("engine", norm_engine))
     if norm_filters:
         params.append(("filters", ",".join(norm_filters)))
@@ -2135,7 +2334,7 @@ def _parse_discover_payload():
     elif isinstance(engine_raw, str) and engine_raw.strip() in ALLOWED_ENGINES:
         engine = engine_raw.strip()
     else:
-        return None, "Parameter 'engine' must be 'fast' or 'deep'."
+        return None, "Parameter 'engine' must be 'fast', 'deep', or 'research'."
 
     if isinstance(filters_raw, str):
         candidate_filters = [f.strip() for f in filters_raw.split(",") if f.strip()]
@@ -2228,6 +2427,66 @@ def api_discover():
 
 def _is_valid_entity_id(entity_id):
     return isinstance(entity_id, str) and bool(_ID_PATTERN.fullmatch(entity_id))
+
+
+@app.route("/api/research/detour", methods=["POST"])
+def api_research_detour():
+    _resolve_owner_identity()
+    raw = request.get_json(silent=True)
+    if not isinstance(raw, dict):
+        return jsonify({"error": "Request body must be a JSON object."}), 400
+
+    tool_name = raw.get("tool_name", "")
+    tool_id = raw.get("tool_id", "")
+    open_source_only = raw.get("open_source_only", False)
+
+    if tool_name is not None and not isinstance(tool_name, str):
+        return jsonify({"error": "Parameter 'tool_name' must be a string."}), 400
+    if tool_id is not None and not isinstance(tool_id, str):
+        return jsonify({"error": "Parameter 'tool_id' must be a string."}), 400
+    if not isinstance(open_source_only, bool):
+        return jsonify({"error": "Parameter 'open_source_only' must be a boolean."}), 400
+
+    clean_name = re.sub(r"[\x00-\x1f\x7f]", " ", tool_name or "").strip()
+    clean_id = re.sub(r"[\x00-\x1f\x7f]", " ", tool_id or "").strip()
+    if not clean_name and not clean_id:
+        return jsonify({"error": "Parameter 'tool_name' or 'tool_id' is required."}), 400
+    if len(clean_name) > 200:
+        return jsonify({"error": "Parameter 'tool_name' must not exceed 200 characters."}), 400
+    if len(clean_id) > 120:
+        return jsonify({"error": "Parameter 'tool_id' must not exceed 120 characters."}), 400
+
+    adapter = _load_research_adapter()
+    try:
+        result = adapter.find_counterfactual_detours(
+            clean_name,
+            tool_id=clean_id,
+            open_source_only=open_source_only,
+            top_k=5,
+        )
+        return jsonify(result)
+    except adapter.ResearchValidationError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except adapter.ResearchUnavailableError as exc:
+        return jsonify({"error": str(exc)}), 503
+    except Exception as exc:
+        logger.warning("Research detour failed unexpectedly: %s", type(exc).__name__)
+        return jsonify({"error": "Research detour traversal is currently unavailable."}), 503
+
+
+@app.route("/api/research/refresh", methods=["POST"])
+def api_research_refresh():
+    _resolve_owner_identity()
+    adapter = _load_research_adapter()
+    try:
+        info = adapter.refresh_metadata()
+        _clear_research_cache()
+        return jsonify({"ok": True, "refreshed": True, "tool_count": info.get("tool_count", 0)})
+    except adapter.ResearchUnavailableError as exc:
+        return jsonify({"error": str(exc)}), 503
+    except Exception as exc:
+        logger.warning("Research refresh failed unexpectedly: %s", type(exc).__name__)
+        return jsonify({"error": "Research metadata refresh failed."}), 503
 
 
 @app.route("/api/collections", methods=["GET"])
@@ -2544,7 +2803,7 @@ def index():
         if engine not in ALLOWED_ENGINES:
             engine = "deep"
 
-        snippets, answer, followups = _run_discovery_with_followups(
+        snippets, answer, followups, research_telemetry = _run_discovery_with_telemetry(
             question,
             engine=engine,
             filters=filters,
@@ -2569,6 +2828,8 @@ def index():
             )
 
         current_turns = storage.get_conversation_turns(sid, owner_id=owner_id)
+        if research_telemetry and current_turns:
+            current_turns[-1] = dict(current_turns[-1], research_telemetry=research_telemetry)
 
         hydrated_state = {
             "sid": sid,
@@ -2610,7 +2871,7 @@ def index():
     explicit_engine = url_params["explicit_engine"]
 
     if q:
-        snippets, answer, raw_followups = _run_discovery_with_followups(
+        snippets, answer, raw_followups, research_telemetry = _run_discovery_with_telemetry(
             q,
             engine=engine,
             filters=filters,
@@ -2630,6 +2891,8 @@ def index():
             "category": category,
             "engine": engine,
         }
+        if research_telemetry:
+            turn["research_telemetry"] = research_telemetry
         if not _is_model_error(answer):
             storage.set_conversation_turns(sid, owner_id, [turn])
         else:

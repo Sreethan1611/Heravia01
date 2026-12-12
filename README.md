@@ -25,7 +25,11 @@ API Endpoints & SSE Contract
 - `GET /`, `POST /`: Standard HTML interface and no-JS synchronous fallback.
 - `POST /api/discover`: Streaming Server-Sent Events (`text/event-stream`) endpoint accepting JSON or form parameters:
   - `question` (required string, 1-500 chars)
-  - `engine` (`"deep"` or `"fast"`, default `"deep"`)
+  - `engine` (`"deep"`, `"fast"`, or `"research"`, default `"deep"`)
+    - Standard engines (`"fast"`, `"deep"`) run Web Search (Serper) + Groq/Gemini synthesis completely unchanged.
+    - `"research"` (**Heravia Research (Graph + Drift)**) bypasses Serper/Groq/Gemini entirely, running local ChromaDB + Neo4j AuraDB Graph-RAG (`src/research_adapter.py`), emitting `searching` -> `fusing` -> `done` with `research_telemetry` (`zrr`, `oss_ratio` normalized in `[0.0, 1.0]`, and `dev_entropy` in bits) plus per-card `research_meta` (`ACTIVE` / `STALE` / `ZOMBIE`, `drift_score`).
+- `POST /api/research/detour`: Pillar 3 counterfactual Neo4j AuraDB traversal returning active `1-hop Direct` (`ALTERNATIVE_TO`) and `2-hop Task Equivalent` (`SOLVES -> Task`) replacements with shared ecosystem integrations and `open_source_only` filtering.
+- `POST /api/research/refresh`: Invalidates the cached Neo4j graph metadata and research query cache cleanly.
   - `filters` (array or comma-separated list of `"free"`, `"opensource"`, `"api"`)
   - `category` (optional: `""`, `"Coding"`, `"Writing"`, `"Image & Video"`, `"Research"`, `"Productivity"`)
 - Emitted SSE event stages:
@@ -73,6 +77,9 @@ Environment Variables (`.env` supported automatically at startup; never commit r
 - `HERAVIA_DB_PATH`: SQLite database file path (default: `Heravia/data/heravia.db`; set `:memory:` in isolated unit tests).
 - `HERAVIA_SESSION_TTL_DAYS`: Conversation session expiration TTL in days (default: `14`).
 - `HERAVIA_COOKIE_SECURE`: Set `1` in production behind HTTPS proxies to force `Secure` on the anonymous `heravia_uid` cookie (default: `0`; also auto-enabled when `request.is_secure` is true).
+- `NEO4J_URI`, `NEO4J_DATABASE`, `NEO4J_PASSWORD`, `NEO4J_USERNAME` (optional if matching database): Neo4j AuraDB HTTPS Query API v2 credentials used exclusively by `"research"` engine (`Heravia/src/research_adapter.py`).
+- `HERAVIA_CHROMA_PATH`, `HERAVIA_CHROMA_COLLECTION`: Local ChromaDB store path and collection name (defaults: `./chroma_db` / `Heravia/chroma_db`, `heravia_tools`).
+- `HERAVIA_NEO4J_TIMEOUT`, `HERAVIA_RESEARCH_META_TTL`: Neo4j HTTPS timeout (`10.0s`) and metadata cache TTL (`900s`).
 
 Production Gunicorn Recommendation
 Because `POST /api/discover` streams long-lived Server-Sent Events responses, sync Gunicorn workers bind one worker process per active stream. In production, configure threaded workers (preserving `.replit` defaults where needed):

@@ -1,0 +1,6 @@
+Metric,Baseline (Vector-Only),Heravia (Hybrid RRF + Drift)
+Zombie Recommendation Rate (ZRR %),12.0,0.0
+Stale + Zombie Decay Rate (%),18.67,0.0
+Mean Topological Drift Score,0.1645,0.0012
+Open-Source Representation (%),76.0,81.33
+Developer Shannon Entropy (bits),2.08,2.322

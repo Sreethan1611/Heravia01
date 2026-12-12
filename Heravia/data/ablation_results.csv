@@ -1,0 +1,5 @@
+Variant,ZRR (%),Decay (%),Mean Drift,OSS (%),Dev Entropy
+1. Vector-Only (Baseline),12.67,19.33,0.1707,75.33,2.061
+2. + Graph RRF,6.0,6.67,0.0721,83.33,2.179
+3. + Drift Penalty,0.0,0.0,0.0009,78.67,2.219
+4. Full Heravia (+ Diversity),0.0,0.0,0.0012,81.33,2.322

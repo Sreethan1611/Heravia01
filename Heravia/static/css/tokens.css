@@ -47,6 +47,12 @@
   --h-success:           #34D399;
   --h-warning:           #FBBF24;
   --h-error:             #F87171;
+  --h-status-active:     #34D399;
+  --h-status-active-bg:  rgba(52, 211, 153, 0.14);
+  --h-status-stale:      #FBBF24;
+  --h-status-stale-bg:   rgba(251, 191, 36, 0.14);
+  --h-status-zombie:     #FB7185;
+  --h-status-zombie-bg:  rgba(251, 113, 133, 0.16);
 
   /* ── Glassmorphism & Controls ── */
   --h-glass-surface:          rgba(20, 23, 32, 0.56);
@@ -156,6 +162,12 @@
   --h-text-secondary:    #374151;
   --h-text-muted:        #5B6472;   /* >= 5.7:1 WCAG AA on white */
   --h-text-inverse:      #F3F4F6;
+  --h-status-active:     #047857;
+  --h-status-active-bg:  rgba(4, 120, 87, 0.10);
+  --h-status-stale:      #B45309;
+  --h-status-stale-bg:   rgba(180, 83, 9, 0.10);
+  --h-status-zombie:     #BE123C;
+  --h-status-zombie-bg:  rgba(190, 18, 60, 0.10);
 
   --h-glass-surface:          rgba(255, 255, 255, 0.78);
   --h-glass-elevated:         rgba(255, 255, 255, 0.88);

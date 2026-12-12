@@ -1,0 +1,3282 @@
+[
+  {
+    "tool_id": "chromadb",
+    "name": "ChromaDB",
+    "description": "Open-source AI-native embedding database for semantic search and RAG.",
+    "tasks": [
+      "Vector Storage",
+      "Semantic Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Chroma",
+    "developer_type": "Open-Source",
+    "github_repo": "chroma-core/chroma",
+    "depends_on": [
+      "sqlite",
+      "onnxruntime"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "qdrant",
+      "pinecone",
+      "lancedb"
+    ],
+    "last_commit_date": "2026-12-11T21:11:13Z",
+    "stars": 29862,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "qdrant",
+    "name": "Qdrant",
+    "description": "High-performance open-source vector similarity search engine written in Rust.",
+    "tasks": [
+      "Vector Storage",
+      "Semantic Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Qdrant",
+    "developer_type": "Open-Source",
+    "github_repo": "qdrant/qdrant",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "haystack"
+    ],
+    "alternatives": [
+      "chromadb",
+      "milvus",
+      "pinecone"
+    ],
+    "last_commit_date": "2026-12-12T00:11:23Z",
+    "stars": 36002,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "pinecone",
+    "name": "Pinecone",
+    "description": "Managed cloud-native vector database for production similarity search.",
+    "tasks": [
+      "Vector Storage",
+      "Semantic Search"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Pinecone",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "dify"
+    ],
+    "alternatives": [
+      "qdrant",
+      "chromadb",
+      "milvus"
+    ]
+  },
+  {
+    "tool_id": "milvus",
+    "name": "Milvus",
+    "description": "Cloud-native distributed open-source vector database built for billion-scale embeddings.",
+    "tasks": [
+      "Vector Storage",
+      "Semantic Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Zilliz",
+    "developer_type": "Open-Source",
+    "github_repo": "milvus-io/milvus",
+    "depends_on": [
+      "etcd",
+      "minio"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "qdrant",
+      "weaviate",
+      "pinecone"
+    ],
+    "last_commit_date": "2026-12-12T03:20:15Z",
+    "stars": 46850,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "weaviate",
+    "name": "Weaviate",
+    "description": "Open-source vector database with native hybrid BM25 and semantic search.",
+    "tasks": [
+      "Vector Storage",
+      "Hybrid Search"
+    ],
+    "license": "BSD-3-Clause",
+    "is_open_source": true,
+    "developer": "Weaviate",
+    "developer_type": "Open-Source",
+    "github_repo": "weaviate/weaviate",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "dspy"
+    ],
+    "alternatives": [
+      "qdrant",
+      "milvus",
+      "pinecone"
+    ],
+    "last_commit_date": "2026-12-11T20:51:49Z",
+    "stars": 16992,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "lancedb",
+    "name": "LanceDB",
+    "description": "Serverless developer-friendly embedded vector database built on Lance columnar format.",
+    "tasks": [
+      "Vector Storage",
+      "Multimodal Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "LanceDB",
+    "developer_type": "Open-Source",
+    "github_repo": "lancedb/lancedb",
+    "depends_on": [
+      "pyarrow"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "chromadb",
+      "qdrant",
+      "faiss"
+    ],
+    "last_commit_date": "2026-12-12T05:37:53Z",
+    "stars": 12070,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "faiss",
+    "name": "FAISS",
+    "description": "Meta library for efficient similarity search and clustering of dense vectors.",
+    "tasks": [
+      "Vector Storage",
+      "ANN Search"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Meta",
+    "developer_type": "Corporate",
+    "github_repo": "facebookresearch/faiss",
+    "depends_on": [
+      "numpy"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "hnswlib",
+      "usearch",
+      "qdrant"
+    ],
+    "last_commit_date": "2026-12-11T22:17:13Z",
+    "stars": 42105,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "pgvector",
+    "name": "pgvector",
+    "description": "Open-source vector similarity search extension for PostgreSQL.",
+    "tasks": [
+      "Vector Storage",
+      "SQL Search"
+    ],
+    "license": "PostgreSQL",
+    "is_open_source": true,
+    "developer": "Community",
+    "developer_type": "Open-Source",
+    "github_repo": "pgvector/pgvector",
+    "depends_on": [
+      "postgresql"
+    ],
+    "integrates_with": [
+      "supabase",
+      "langchain"
+    ],
+    "alternatives": [
+      "qdrant",
+      "chromadb",
+      "pinecone"
+    ],
+    "last_commit_date": "2026-12-11T23:06:55Z",
+    "stars": 24008,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "vespa",
+    "name": "Vespa",
+    "description": "Open-source big data serving engine supporting vector, lexical, and tensor ranking.",
+    "tasks": [
+      "Hybrid Search",
+      "Vector Storage"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Vespa",
+    "developer_type": "Open-Source",
+    "github_repo": "vespa-engine/vespa",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "weaviate",
+      "qdrant",
+      "elasticsearch"
+    ],
+    "last_commit_date": "2026-12-12T03:10:02Z",
+    "stars": 7216,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "marqo",
+    "name": "Marqo",
+    "description": "End-to-end open-source tensor search engine with built-in multimodal embedding generation.",
+    "tasks": [
+      "Multimodal Search",
+      "Vector Storage"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Marqo",
+    "developer_type": "Open-Source",
+    "github_repo": "marqo-ai/marqo",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "weaviate",
+      "qdrant"
+    ],
+    "last_commit_date": "2026-09-03T04:15:26Z",
+    "stars": 5024,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "hnswlib",
+    "name": "hnswlib",
+    "description": "Header-only C++/Python library for fast approximate nearest neighbor search.",
+    "tasks": [
+      "ANN Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Community",
+    "developer_type": "Open-Source",
+    "github_repo": "nmslib/hnswlib",
+    "depends_on": [
+      "numpy"
+    ],
+    "integrates_with": [
+      "chromadb"
+    ],
+    "alternatives": [
+      "faiss",
+      "usearch"
+    ],
+    "last_commit_date": "2026-09-15T11:56:10Z",
+    "stars": 5379,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "usearch",
+    "name": "USearch",
+    "description": "Lightweight single-file vector search engine with SIMD hardware acceleration.",
+    "tasks": [
+      "ANN Search",
+      "Vector Storage"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Unum",
+    "developer_type": "Open-Source",
+    "github_repo": "unum-cloud/usearch",
+    "depends_on": [
+      "numpy"
+    ],
+    "integrates_with": [
+      "lancedb"
+    ],
+    "alternatives": [
+      "faiss",
+      "hnswlib"
+    ],
+    "last_commit_date": "2026-12-12T01:46:11Z",
+    "stars": 4423,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "turbopuffer",
+    "name": "turbopuffer",
+    "description": "Serverless vector and full-text search engine built on object storage.",
+    "tasks": [
+      "Vector Storage",
+      "Hybrid Search"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "turbopuffer",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "lancedb",
+      "qdrant",
+      "pinecone"
+    ]
+  },
+  {
+    "tool_id": "vald",
+    "name": "Vald",
+    "description": "Highly scalable distributed fast approximate nearest neighbor dense vector search engine.",
+    "tasks": [
+      "Vector Storage",
+      "ANN Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Yahoo Japan",
+    "developer_type": "Open-Source",
+    "github_repo": "vdaas/vald",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "milvus",
+      "qdrant"
+    ],
+    "last_commit_date": "2026-12-11T11:57:11Z",
+    "stars": 1736,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "meilisearch",
+    "name": "Meilisearch",
+    "description": "Lightning-fast open-source full-text and hybrid semantic search engine.",
+    "tasks": [
+      "Hybrid Search",
+      "Semantic Search"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Meilisearch",
+    "developer_type": "Open-Source",
+    "github_repo": "meilisearch/meilisearch",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "weaviate",
+      "vespa"
+    ],
+    "last_commit_date": "2026-12-10T15:57:15Z",
+    "stars": 60194,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "langchain",
+    "name": "LangChain",
+    "description": "Framework for developing applications and chains powered by large language models.",
+    "tasks": [
+      "Agent Orchestration",
+      "RAG"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "LangChain",
+    "developer_type": "Corporate",
+    "github_repo": "langchain-ai/langchain",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "chromadb",
+      "qdrant",
+      "pinecone",
+      "langsmith"
+    ],
+    "alternatives": [
+      "llamaindex",
+      "haystack",
+      "dspy"
+    ],
+    "last_commit_date": "2026-12-12T03:16:51Z",
+    "stars": 150678,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "langgraph",
+    "name": "LangGraph",
+    "description": "Library for building stateful, cyclic multi-actor agent workflows with LLMs.",
+    "tasks": [
+      "Agent Orchestration",
+      "Multi-Agent"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "LangChain",
+    "developer_type": "Corporate",
+    "github_repo": "langchain-ai/langgraph",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [
+      "langsmith",
+      "chromadb"
+    ],
+    "alternatives": [
+      "crewai",
+      "autogen",
+      "pydantic-ai"
+    ],
+    "last_commit_date": "2026-12-12T02:02:04Z",
+    "stars": 46211,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "llamaindex",
+    "name": "LlamaIndex",
+    "description": "Data framework for connecting custom data sources to LLMs for RAG and agents.",
+    "tasks": [
+      "RAG",
+      "Agent Orchestration"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "LlamaIndex",
+    "developer_type": "Corporate",
+    "github_repo": "run-llama/llama_index",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "chromadb",
+      "qdrant",
+      "pinecone",
+      "neo4j"
+    ],
+    "alternatives": [
+      "langchain",
+      "haystack",
+      "dspy"
+    ],
+    "last_commit_date": "2026-12-11T23:29:16Z",
+    "stars": 53233,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "haystack",
+    "name": "Haystack",
+    "description": "End-to-end open-source NLP and RAG framework by deepset for production pipelines.",
+    "tasks": [
+      "RAG",
+      "Semantic Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "deepset",
+    "developer_type": "Open-Source",
+    "github_repo": "deepset-ai/haystack",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "qdrant",
+      "weaviate",
+      "elasticsearch"
+    ],
+    "alternatives": [
+      "langchain",
+      "llamaindex"
+    ],
+    "last_commit_date": "2026-12-11T18:01:15Z",
+    "stars": 27212,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "dspy",
+    "name": "DSPy",
+    "description": "Stanford framework for algorithmically optimizing LM prompts and weights.",
+    "tasks": [
+      "Prompt Optimization",
+      "RAG"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Stanford NLP",
+    "developer_type": "Open-Source",
+    "github_repo": "stanfordnlp/dspy",
+    "depends_on": [
+      "pydantic",
+      "litellm"
+    ],
+    "integrates_with": [
+      "weaviate",
+      "qdrant",
+      "chromadb"
+    ],
+    "alternatives": [
+      "langchain",
+      "llamaindex"
+    ],
+    "last_commit_date": "2026-12-12T04:47:56Z",
+    "stars": 39494,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "crewai",
+    "name": "CrewAI",
+    "description": "Framework for orchestrating role-playing autonomous AI agents.",
+    "tasks": [
+      "Multi-Agent",
+      "Agent Orchestration"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "CrewAI",
+    "developer_type": "Corporate",
+    "github_repo": "crewAIInc/crewAI",
+    "depends_on": [
+      "pydantic",
+      "litellm"
+    ],
+    "integrates_with": [
+      "chromadb",
+      "langchain"
+    ],
+    "alternatives": [
+      "langgraph",
+      "autogen",
+      "smolagents"
+    ],
+    "last_commit_date": "2026-12-12T00:10:52Z",
+    "stars": 61768,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "autogen",
+    "name": "AutoGen",
+    "description": "Microsoft programming framework for multi-agent conversation and tool execution.",
+    "tasks": [
+      "Multi-Agent",
+      "Agent Orchestration"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Microsoft",
+    "developer_type": "Corporate",
+    "github_repo": "microsoft/autogen",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "chromadb",
+      "qdrant"
+    ],
+    "alternatives": [
+      "langgraph",
+      "crewai",
+      "agno"
+    ],
+    "last_commit_date": "2026-11-12T10:19:36Z",
+    "stars": 61986,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "pydantic-ai",
+    "name": "PydanticAI",
+    "description": "Type-safe Python agent framework built by the Pydantic team for production GenAI.",
+    "tasks": [
+      "Agent Orchestration",
+      "Structured Output"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Pydantic",
+    "developer_type": "Open-Source",
+    "github_repo": "pydantic/pydantic-ai",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "logfire",
+      "qdrant"
+    ],
+    "alternatives": [
+      "langgraph",
+      "instructor",
+      "smolagents"
+    ],
+    "last_commit_date": "2026-12-12T05:45:39Z",
+    "stars": 21659,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "smolagents",
+    "name": "smolagents",
+    "description": "Hugging Face lightweight library for building code-executing AI agents.",
+    "tasks": [
+      "Agent Orchestration",
+      "Code Execution"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Hugging Face",
+    "developer_type": "Open-Source",
+    "github_repo": "huggingface/smolagents",
+    "depends_on": [
+      "transformers"
+    ],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "pydantic-ai",
+      "crewai",
+      "langgraph"
+    ],
+    "last_commit_date": "2026-12-11T17:08:56Z",
+    "stars": 30780,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "agno",
+    "name": "Agno",
+    "description": "Lightweight high-speed multi-modal agent framework (formerly Phidata).",
+    "tasks": [
+      "Agent Orchestration",
+      "Multi-Agent"
+    ],
+    "license": "MPL-2.0",
+    "is_open_source": true,
+    "developer": "Agno",
+    "developer_type": "Open-Source",
+    "github_repo": "agno-agi/agno",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "lancedb",
+      "qdrant",
+      "pgvector"
+    ],
+    "alternatives": [
+      "crewai",
+      "langgraph",
+      "pydantic-ai"
+    ],
+    "last_commit_date": "2026-12-11T21:43:39Z",
+    "stars": 43467,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "dify",
+    "name": "Dify",
+    "description": "Open-source LLM app development platform combining visual workflows and RAG.",
+    "tasks": [
+      "Visual Workflows",
+      "RAG"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "LangGenius",
+    "developer_type": "Open-Source",
+    "github_repo": "langgenius/dify",
+    "depends_on": [
+      "postgresql"
+    ],
+    "integrates_with": [
+      "qdrant",
+      "weaviate",
+      "pinecone"
+    ],
+    "alternatives": [
+      "flowise",
+      "n8n",
+      "anythingllm"
+    ],
+    "last_commit_date": "2026-12-12T05:33:47Z",
+    "stars": 162878,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "flowise",
+    "name": "Flowise",
+    "description": "Drag-and-drop visual UI to build customized LLM flows and agents.",
+    "tasks": [
+      "Visual Workflows",
+      "Agent Orchestration"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "FlowiseAI",
+    "developer_type": "Open-Source",
+    "github_repo": "FlowiseAI/Flowise",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [
+      "pinecone",
+      "chromadb",
+      "qdrant"
+    ],
+    "alternatives": [
+      "dify",
+      "langflow",
+      "n8n"
+    ],
+    "last_commit_date": "2026-08-13T12:38:19Z",
+    "stars": 55611,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "langflow",
+    "name": "Langflow",
+    "description": "Visual low-code builder for multi-agent and RAG applications.",
+    "tasks": [
+      "Visual Workflows",
+      "RAG"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "DataStax",
+    "developer_type": "Corporate",
+    "github_repo": "langflow-ai/langflow",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [
+      "chromadb",
+      "qdrant"
+    ],
+    "alternatives": [
+      "flowise",
+      "dify"
+    ],
+    "last_commit_date": "2026-12-12T00:28:21Z",
+    "stars": 157236,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "n8n",
+    "name": "n8n",
+    "description": "Workflow automation platform with native AI agent and vector store nodes.",
+    "tasks": [
+      "Visual Workflows",
+      "Automation"
+    ],
+    "license": "Sustainable Use",
+    "is_open_source": false,
+    "developer": "n8n",
+    "developer_type": "Corporate",
+    "github_repo": "n8n-io/n8n",
+    "depends_on": [],
+    "integrates_with": [
+      "pinecone",
+      "qdrant",
+      "supabase"
+    ],
+    "alternatives": [
+      "dify",
+      "flowise"
+    ],
+    "last_commit_date": "2026-12-12T02:49:11Z",
+    "stars": 213894,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "anythingllm",
+    "name": "AnythingLLM",
+    "description": "All-in-one desktop and Docker application for private document RAG and agents.",
+    "tasks": [
+      "RAG",
+      "Local AI UI"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Mintplex Labs",
+    "developer_type": "Open-Source",
+    "github_repo": "Mintplex-Labs/anything-llm",
+    "depends_on": [
+      "lancedb"
+    ],
+    "integrates_with": [
+      "ollama",
+      "chromadb",
+      "qdrant"
+    ],
+    "alternatives": [
+      "open-webui",
+      "dify"
+    ],
+    "last_commit_date": "2026-12-11T23:49:48Z",
+    "stars": 69127,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "graphrag",
+    "name": "Microsoft GraphRAG",
+    "description": "Modular graph-based RAG system using LLM entity extraction and Leiden summaries.",
+    "tasks": [
+      "Graph-RAG",
+      "Knowledge Graph"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Microsoft",
+    "developer_type": "Corporate",
+    "github_repo": "microsoft/graphrag",
+    "depends_on": [
+      "lancedb",
+      "networkx"
+    ],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "lightrag",
+      "llamaindex"
+    ],
+    "last_commit_date": "2026-12-12T00:30:16Z",
+    "stars": 37005,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "lightrag",
+    "name": "LightRAG",
+    "description": "Fast and lightweight dual-level graph retrieval-augmented generation framework.",
+    "tasks": [
+      "Graph-RAG",
+      "Knowledge Graph"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "HKUDS",
+    "developer_type": "Open-Source",
+    "github_repo": "HKUDS/LightRAG",
+    "depends_on": [
+      "networkx"
+    ],
+    "integrates_with": [
+      "neo4j",
+      "qdrant"
+    ],
+    "alternatives": [
+      "graphrag",
+      "llamaindex"
+    ],
+    "last_commit_date": "2026-12-12T05:43:19Z",
+    "stars": 41123,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "instructor",
+    "name": "Instructor",
+    "description": "Structured outputs for LLMs powered by Pydantic validation and retries.",
+    "tasks": [
+      "Structured Output"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Jason Liu",
+    "developer_type": "Open-Source",
+    "github_repo": "jxnl/instructor",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "outlines",
+      "pydantic-ai"
+    ],
+    "last_commit_date": "2026-12-12T01:36:04Z",
+    "stars": 14186,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "vllm",
+    "name": "vLLM",
+    "description": "High-throughput and memory-efficient inference engine for LLMs using PagedAttention.",
+    "tasks": [
+      "LLM Inference",
+      "Model Serving"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "vLLM Team",
+    "developer_type": "Open-Source",
+    "github_repo": "vllm-project/vllm",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "litellm",
+      "langchain",
+      "ray"
+    ],
+    "alternatives": [
+      "sglang",
+      "tgi",
+      "ollama"
+    ],
+    "last_commit_date": "2026-12-12T05:35:11Z",
+    "stars": 98678,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "sglang",
+    "name": "SGLang",
+    "description": "Fast serving framework for LLMs and vision-language models with RadixAttention.",
+    "tasks": [
+      "LLM Inference",
+      "Model Serving"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "LMSYS",
+    "developer_type": "Open-Source",
+    "github_repo": "sgl-project/sglang",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "vllm",
+      "tgi"
+    ],
+    "last_commit_date": "2026-12-12T05:23:58Z",
+    "stars": 39720,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "ollama",
+    "name": "Ollama",
+    "description": "Developer-friendly local LLM runner and server for macOS, Linux, and Windows.",
+    "tasks": [
+      "Local Inference",
+      "Model Serving"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Ollama",
+    "developer_type": "Corporate",
+    "github_repo": "ollama/ollama",
+    "depends_on": [
+      "llama-cpp"
+    ],
+    "integrates_with": [
+      "open-webui",
+      "langchain",
+      "anythingllm"
+    ],
+    "alternatives": [
+      "llama-cpp",
+      "lm-studio",
+      "vllm"
+    ],
+    "last_commit_date": "2026-12-11T23:08:17Z",
+    "stars": 189911,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "llama-cpp",
+    "name": "llama.cpp",
+    "description": "C/C++ inference engine for running quantized LLMs on CPU and consumer GPUs.",
+    "tasks": [
+      "Local Inference",
+      "LLM Inference"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Georgi Gerganov",
+    "developer_type": "Open-Source",
+    "github_repo": "ggerganov/llama.cpp",
+    "depends_on": [],
+    "integrates_with": [
+      "ollama",
+      "langchain"
+    ],
+    "alternatives": [
+      "vllm",
+      "ollama",
+      "exllamav2"
+    ],
+    "last_commit_date": "2026-12-12T04:21:11Z",
+    "stars": 138848,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "tgi",
+    "name": "Text Generation Inference",
+    "description": "Hugging Face Rust/Python toolkit for deploying and serving LLMs in production.",
+    "tasks": [
+      "LLM Inference",
+      "Model Serving"
+    ],
+    "license": "HFOIL",
+    "is_open_source": false,
+    "developer": "Hugging Face",
+    "developer_type": "Corporate",
+    "github_repo": "huggingface/text-generation-inference",
+    "depends_on": [
+      "pytorch",
+      "transformers"
+    ],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "vllm",
+      "sglang"
+    ],
+    "last_commit_date": "2026-03-21T11:34:22Z",
+    "stars": 10867,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "litellm",
+    "name": "LiteLLM",
+    "description": "Unified Python SDK and proxy gateway calling 100+ LLM APIs in OpenAI format.",
+    "tasks": [
+      "LLM Gateway",
+      "API Routing"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "BerriAI",
+    "developer_type": "Open-Source",
+    "github_repo": "BerriAI/litellm",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "langfuse",
+      "dspy",
+      "crewai"
+    ],
+    "alternatives": [
+      "portkey",
+      "openrouter"
+    ],
+    "last_commit_date": "2026-12-12T05:33:21Z",
+    "stars": 64978,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "open-webui",
+    "name": "Open WebUI",
+    "description": "Extensible self-hosted web interface for Ollama and OpenAI-compatible APIs.",
+    "tasks": [
+      "Local AI UI",
+      "RAG"
+    ],
+    "license": "Open WebUI License",
+    "is_open_source": true,
+    "developer": "Open WebUI",
+    "developer_type": "Open-Source",
+    "github_repo": "open-webui/open-webui",
+    "depends_on": [
+      "chromadb"
+    ],
+    "integrates_with": [
+      "ollama",
+      "litellm"
+    ],
+    "alternatives": [
+      "anythingllm",
+      "librechat"
+    ],
+    "last_commit_date": "2026-12-12T04:50:24Z",
+    "stars": 160861,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "lm-studio",
+    "name": "LM Studio",
+    "description": "Proprietary desktop application for discovering and running local GGUF/MLX models.",
+    "tasks": [
+      "Local Inference",
+      "Local AI UI"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "LM Studio",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [
+      "llama-cpp"
+    ],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "ollama",
+      "jan",
+      "open-webui"
+    ]
+  },
+  {
+    "tool_id": "jan",
+    "name": "Jan",
+    "description": "Open-source offline-first desktop alternative to ChatGPT running local models.",
+    "tasks": [
+      "Local Inference",
+      "Local AI UI"
+    ],
+    "license": "AGPL-3.0",
+    "is_open_source": true,
+    "developer": "Menlo Research",
+    "developer_type": "Open-Source",
+    "github_repo": "janhq/jan",
+    "depends_on": [
+      "llama-cpp"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "lm-studio",
+      "ollama",
+      "open-webui"
+    ],
+    "last_commit_date": "2026-11-23T07:01:13Z",
+    "stars": 46617,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "outlines",
+    "name": "Outlines",
+    "description": "Structured text generation library guaranteeing valid JSON/regex from LLMs.",
+    "tasks": [
+      "Structured Output",
+      "LLM Inference"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "dottxt",
+    "developer_type": "Open-Source",
+    "github_repo": "dottxt-ai/outlines",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "vllm",
+      "llama-cpp"
+    ],
+    "alternatives": [
+      "instructor",
+      "guidance"
+    ],
+    "last_commit_date": "2026-12-01T20:01:07Z",
+    "stars": 16045,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "exllamav2",
+    "name": "ExLlamaV2",
+    "description": "Fast quantized inference library for running modern LLMs on consumer GPUs.",
+    "tasks": [
+      "Local Inference",
+      "LLM Inference"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "turboderp",
+    "developer_type": "Open-Source",
+    "github_repo": "turboderp/exllamav2",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "llama-cpp",
+      "vllm"
+    ],
+    "last_commit_date": "2026-03-04T13:12:20Z",
+    "stars": 4661,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "portkey",
+    "name": "Portkey AI Gateway",
+    "description": "Fast AI gateway with caching, fallbacks, guardrails, and observability.",
+    "tasks": [
+      "LLM Gateway",
+      "Observability"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Portkey",
+    "developer_type": "Corporate",
+    "github_repo": "Portkey-AI/gateway",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "litellm"
+    ],
+    "last_commit_date": "2026-11-20T03:19:48Z",
+    "stars": 13505,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "ray",
+    "name": "Ray",
+    "description": "Unified distributed compute framework for scaling AI training and model serving.",
+    "tasks": [
+      "Distributed Compute",
+      "Model Serving"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Anyscale",
+    "developer_type": "Corporate",
+    "github_repo": "ray-project/ray",
+    "depends_on": [],
+    "integrates_with": [
+      "vllm",
+      "pytorch"
+    ],
+    "alternatives": [
+      "modal",
+      "bentoml"
+    ],
+    "last_commit_date": "2026-12-12T05:26:10Z",
+    "stars": 44505,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "bentoml",
+    "name": "BentoML",
+    "description": "Python framework for building and shipping scalable AI inference APIs.",
+    "tasks": [
+      "Model Serving",
+      "MLOps"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "BentoML",
+    "developer_type": "Open-Source",
+    "github_repo": "bentoml/BentoML",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "vllm",
+      "pytorch"
+    ],
+    "alternatives": [
+      "ray",
+      "triton"
+    ],
+    "last_commit_date": "2026-12-10T01:31:09Z",
+    "stars": 8975,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "cursor",
+    "name": "Cursor",
+    "description": "Proprietary AI-native code editor forked from VS Code with agentic refactoring.",
+    "tasks": [
+      "AI Coding",
+      "IDE"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Anysphere",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "cline",
+      "continue",
+      "zed",
+      "aider"
+    ]
+  },
+  {
+    "tool_id": "cline",
+    "name": "Cline",
+    "description": "Open-source autonomous coding agent extension for VS Code with BYOK support.",
+    "tasks": [
+      "AI Coding",
+      "Agent Orchestration"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Cline",
+    "developer_type": "Open-Source",
+    "github_repo": "cline/cline",
+    "depends_on": [],
+    "integrates_with": [
+      "ollama",
+      "litellm"
+    ],
+    "alternatives": [
+      "cursor",
+      "continue",
+      "aider"
+    ],
+    "last_commit_date": "2026-12-11T17:57:08Z",
+    "stars": 72193,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "continue",
+    "name": "Continue",
+    "description": "Open-source AI code assistant for VS Code and JetBrains with custom models.",
+    "tasks": [
+      "AI Coding",
+      "IDE"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Continue",
+    "developer_type": "Open-Source",
+    "github_repo": "continuedev/continue",
+    "depends_on": [],
+    "integrates_with": [
+      "ollama",
+      "vllm"
+    ],
+    "alternatives": [
+      "cursor",
+      "cline",
+      "copilot"
+    ],
+    "last_commit_date": "2026-12-09T10:05:43Z",
+    "stars": 36658,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "aider",
+    "name": "Aider",
+    "description": "Terminal-based AI pair programming tool integrated directly with Git commits.",
+    "tasks": [
+      "AI Coding",
+      "CLI Agent"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Paul Gauthier",
+    "developer_type": "Open-Source",
+    "github_repo": "Aider-AI/aider",
+    "depends_on": [
+      "litellm"
+    ],
+    "integrates_with": [
+      "ollama"
+    ],
+    "alternatives": [
+      "cline",
+      "openhands",
+      "claude-code"
+    ],
+    "last_commit_date": "2026-05-22T14:02:20Z",
+    "stars": 50440,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "openhands",
+    "name": "OpenHands",
+    "description": "Open-source platform for autonomous software engineering agents (formerly OpenDevin).",
+    "tasks": [
+      "AI Coding",
+      "Autonomous Agent"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "All Hands AI",
+    "developer_type": "Open-Source",
+    "github_repo": "All-Hands-AI/OpenHands",
+    "depends_on": [
+      "litellm"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "aider",
+      "swe-agent",
+      "cline"
+    ],
+    "last_commit_date": "2026-12-12T05:11:57Z",
+    "stars": 95388,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "swe-agent",
+    "name": "SWE-agent",
+    "description": "Princeton autonomous agent that turns LLMs into GitHub issue-fixing engineers.",
+    "tasks": [
+      "AI Coding",
+      "Autonomous Agent"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Princeton NLP",
+    "developer_type": "Open-Source",
+    "github_repo": "SWE-agent/SWE-agent",
+    "depends_on": [
+      "litellm"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "openhands",
+      "aider"
+    ],
+    "last_commit_date": "2026-12-08T00:01:24Z",
+    "stars": 20970,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "zed",
+    "name": "Zed",
+    "description": "High-performance open-source native code editor written in Rust with AI assistant.",
+    "tasks": [
+      "IDE",
+      "AI Coding"
+    ],
+    "license": "GPL-3.0",
+    "is_open_source": true,
+    "developer": "Zed Industries",
+    "developer_type": "Open-Source",
+    "github_repo": "zed-industries/zed",
+    "depends_on": [],
+    "integrates_with": [
+      "ollama"
+    ],
+    "alternatives": [
+      "cursor",
+      "continue"
+    ],
+    "last_commit_date": "2026-12-12T02:53:41Z",
+    "stars": 96646,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "copilot",
+    "name": "GitHub Copilot",
+    "description": "Proprietary AI coding assistant integrated into VS Code, JetBrains, and GitHub.",
+    "tasks": [
+      "AI Coding",
+      "IDE"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "GitHub",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "continue",
+      "cline",
+      "cursor"
+    ]
+  },
+  {
+    "tool_id": "claude-code",
+    "name": "Claude Code",
+    "description": "Proprietary terminal-native agentic coding tool by Anthropic.",
+    "tasks": [
+      "AI Coding",
+      "CLI Agent"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Anthropic",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "aider",
+      "openhands",
+      "cline"
+    ]
+  },
+  {
+    "tool_id": "e2b",
+    "name": "E2B",
+    "description": "Open-source cloud sandboxes for securely executing AI-generated code.",
+    "tasks": [
+      "Code Execution",
+      "Agent Sandbox"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "E2B",
+    "developer_type": "Corporate",
+    "github_repo": "e2b-dev/e2b",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "langgraph",
+      "crewai"
+    ],
+    "alternatives": [
+      "modal",
+      "daytona"
+    ],
+    "last_commit_date": "2026-12-09T15:04:42Z",
+    "stars": 15210,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "marimo",
+    "name": "marimo",
+    "description": "Reactive open-source Python notebook stored as pure git-friendly Python scripts.",
+    "tasks": [
+      "Notebooks",
+      "MLOps"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "marimo",
+    "developer_type": "Open-Source",
+    "github_repo": "marimo-team/marimo",
+    "depends_on": [],
+    "integrates_with": [
+      "pytorch",
+      "chromadb"
+    ],
+    "alternatives": [
+      "streamlit",
+      "gradio"
+    ],
+    "last_commit_date": "2026-12-12T05:36:34Z",
+    "stars": 24010,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "gradio",
+    "name": "Gradio",
+    "description": "Open-source Python library for building interactive ML demos and web UIs.",
+    "tasks": [
+      "Local AI UI",
+      "MLOps"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Hugging Face",
+    "developer_type": "Corporate",
+    "github_repo": "gradio-app/gradio",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "transformers",
+      "langchain"
+    ],
+    "alternatives": [
+      "streamlit",
+      "marimo"
+    ],
+    "last_commit_date": "2026-12-11T20:29:38Z",
+    "stars": 44282,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "langfuse",
+    "name": "Langfuse",
+    "description": "Open-source LLM engineering platform for tracing, prompt management, and evals.",
+    "tasks": [
+      "Observability",
+      "LLM Evaluation"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Langfuse",
+    "developer_type": "Open-Source",
+    "github_repo": "langfuse/langfuse",
+    "depends_on": [
+      "postgresql"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "langsmith",
+      "phoenix",
+      "helicone"
+    ],
+    "last_commit_date": "2026-12-12T02:37:21Z",
+    "stars": 38516,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "langsmith",
+    "name": "LangSmith",
+    "description": "Proprietary developer platform for debugging, testing, and monitoring LLM apps.",
+    "tasks": [
+      "Observability",
+      "LLM Evaluation"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "LangChain",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "langgraph"
+    ],
+    "alternatives": [
+      "langfuse",
+      "phoenix",
+      "opik"
+    ]
+  },
+  {
+    "tool_id": "phoenix",
+    "name": "Arize Phoenix",
+    "description": "Open-source AI observability and evaluation tool built on OpenTelemetry.",
+    "tasks": [
+      "Observability",
+      "LLM Evaluation"
+    ],
+    "license": "ELv2",
+    "is_open_source": true,
+    "developer": "Arize AI",
+    "developer_type": "Open-Source",
+    "github_repo": "Arize-ai/phoenix",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "dspy"
+    ],
+    "alternatives": [
+      "langfuse",
+      "langsmith"
+    ],
+    "last_commit_date": "2026-12-12T05:39:56Z",
+    "stars": 12630,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "ragas",
+    "name": "Ragas",
+    "description": "Open-source evaluation framework for measuring RAG faithfulness and relevance.",
+    "tasks": [
+      "LLM Evaluation",
+      "RAG"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Exploding Gradients",
+    "developer_type": "Open-Source",
+    "github_repo": "explodinggradients/ragas",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [
+      "llamaindex",
+      "langfuse"
+    ],
+    "alternatives": [
+      "deepeval",
+      "trulens"
+    ],
+    "last_commit_date": "2026-11-14T03:06:20Z",
+    "stars": 16590,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "deepeval",
+    "name": "DeepEval",
+    "description": "Open-source LLM evaluation framework styled like Pytest for unit testing RAG.",
+    "tasks": [
+      "LLM Evaluation"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Confident AI",
+    "developer_type": "Open-Source",
+    "github_repo": "confident-ai/deepeval",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "ragas",
+      "promptfoo"
+    ],
+    "last_commit_date": "2026-12-12T00:46:03Z",
+    "stars": 20199,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "promptfoo",
+    "name": "Promptfoo",
+    "description": "Open-source CLI for testing prompts, evaluating models, and red-teaming LLMs.",
+    "tasks": [
+      "LLM Evaluation",
+      "AI Security"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Promptfoo",
+    "developer_type": "Open-Source",
+    "github_repo": "promptfoo/promptfoo",
+    "depends_on": [],
+    "integrates_with": [
+      "ollama",
+      "litellm"
+    ],
+    "alternatives": [
+      "deepeval",
+      "ragas"
+    ],
+    "last_commit_date": "2026-12-12T05:27:57Z",
+    "stars": 28277,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "trulens",
+    "name": "TruLens",
+    "description": "Open-source library for systematically evaluating and tracking RAG triad metrics.",
+    "tasks": [
+      "LLM Evaluation",
+      "Observability"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Snowflake",
+    "developer_type": "Corporate",
+    "github_repo": "truera/trulens",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "ragas",
+      "deepeval"
+    ],
+    "last_commit_date": "2026-12-10T20:02:49Z",
+    "stars": 3719,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "helicone",
+    "name": "Helicone",
+    "description": "Open-source LLM observability proxy for logging costs, latency, and caching.",
+    "tasks": [
+      "Observability",
+      "LLM Gateway"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Helicone",
+    "developer_type": "Open-Source",
+    "github_repo": "Helicone/helicone",
+    "depends_on": [],
+    "integrates_with": [
+      "litellm",
+      "langchain"
+    ],
+    "alternatives": [
+      "langfuse",
+      "portkey"
+    ],
+    "last_commit_date": "2026-12-12T04:54:51Z",
+    "stars": 6315,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "opik",
+    "name": "Opik",
+    "description": "Open-source LLM evaluation and tracing platform by Comet.",
+    "tasks": [
+      "Observability",
+      "LLM Evaluation"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Comet",
+    "developer_type": "Corporate",
+    "github_repo": "comet-ml/opik",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "langfuse",
+      "langsmith"
+    ],
+    "last_commit_date": "2026-12-12T02:42:38Z",
+    "stars": 23606,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "nemo-guardrails",
+    "name": "NeMo Guardrails",
+    "description": "NVIDIA open-source toolkit for adding programmable safety rails to LLM apps.",
+    "tasks": [
+      "Guardrails",
+      "AI Security"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "NVIDIA",
+    "developer_type": "Corporate",
+    "github_repo": "NVIDIA/NeMo-Guardrails",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [
+      "llamaindex"
+    ],
+    "alternatives": [
+      "guardrails-ai",
+      "promptfoo"
+    ],
+    "last_commit_date": "2026-12-11T18:15:54Z",
+    "stars": 7678,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "guardrails-ai",
+    "name": "Guardrails AI",
+    "description": "Python framework for validating LLM inputs and outputs against safety validators.",
+    "tasks": [
+      "Guardrails",
+      "Structured Output"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Guardrails AI",
+    "developer_type": "Open-Source",
+    "github_repo": "guardrails-ai/guardrails",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "nemo-guardrails",
+      "instructor"
+    ],
+    "last_commit_date": "2026-12-08T17:23:10Z",
+    "stars": 7681,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "mlflow",
+    "name": "MLflow",
+    "description": "Open-source platform for managing ML lifecycles, experiment tracking, and GenAI traces.",
+    "tasks": [
+      "MLOps",
+      "Observability"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Databricks",
+    "developer_type": "Corporate",
+    "github_repo": "mlflow/mlflow",
+    "depends_on": [],
+    "integrates_with": [
+      "pytorch",
+      "langchain"
+    ],
+    "alternatives": [
+      "langfuse",
+      "wandb"
+    ],
+    "last_commit_date": "2026-12-12T05:39:01Z",
+    "stars": 29196,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "docling",
+    "name": "Docling",
+    "description": "IBM open-source document converter parsing PDFs and DOCX into clean Markdown for RAG.",
+    "tasks": [
+      "Document Parsing",
+      "RAG"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "IBM",
+    "developer_type": "Corporate",
+    "github_repo": "DS4SD/docling",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "unstructured",
+      "marker",
+      "pymupdf"
+    ],
+    "last_commit_date": "2026-12-12T03:27:59Z",
+    "stars": 71860,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "unstructured",
+    "name": "Unstructured",
+    "description": "Open-source library for ingesting and preprocessing PDFs, HTML, and Office docs.",
+    "tasks": [
+      "Document Parsing",
+      "RAG"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Unstructured",
+    "developer_type": "Corporate",
+    "github_repo": "Unstructured-IO/unstructured",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "docling",
+      "marker"
+    ],
+    "last_commit_date": "2026-12-12T01:03:19Z",
+    "stars": 15849,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "marker",
+    "name": "Marker",
+    "description": "Fast open-source deep-learning PDF-to-Markdown converter with table and math support.",
+    "tasks": [
+      "Document Parsing",
+      "RAG"
+    ],
+    "license": "GPL-3.0",
+    "is_open_source": true,
+    "developer": "Vik Paruchuri",
+    "developer_type": "Open-Source",
+    "github_repo": "VikParuchuri/marker",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "llamaindex"
+    ],
+    "alternatives": [
+      "docling",
+      "unstructured"
+    ],
+    "last_commit_date": "2026-12-11T23:01:23Z",
+    "stars": 41237,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "firecrawl",
+    "name": "Firecrawl",
+    "description": "Open-source web crawler turning websites into clean LLM-ready Markdown.",
+    "tasks": [
+      "Web Scraping",
+      "RAG"
+    ],
+    "license": "AGPL-3.0",
+    "is_open_source": true,
+    "developer": "Mendable",
+    "developer_type": "Corporate",
+    "github_repo": "mendableai/firecrawl",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "dify"
+    ],
+    "alternatives": [
+      "crawl4ai"
+    ],
+    "last_commit_date": "2026-12-12T05:20:36Z",
+    "stars": 219539,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "crawl4ai",
+    "name": "Crawl4AI",
+    "description": "Open-source asynchronous LLM-friendly web crawler and structured data extractor.",
+    "tasks": [
+      "Web Scraping",
+      "RAG"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Unclecode",
+    "developer_type": "Open-Source",
+    "github_repo": "unclecode/crawl4ai",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "firecrawl"
+    ],
+    "last_commit_date": "2026-11-30T11:27:36Z",
+    "stars": 88887,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "sentence-transformers",
+    "name": "Sentence Transformers",
+    "description": "Standard Python library for computing dense text and image embeddings.",
+    "tasks": [
+      "Embeddings",
+      "Semantic Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Hugging Face",
+    "developer_type": "Open-Source",
+    "github_repo": "UKPLab/sentence-transformers",
+    "depends_on": [
+      "pytorch",
+      "transformers"
+    ],
+    "integrates_with": [
+      "chromadb",
+      "qdrant",
+      "langchain"
+    ],
+    "alternatives": [
+      "fastembed",
+      "tei"
+    ],
+    "last_commit_date": "2026-12-11T09:00:56Z",
+    "stars": 19368,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "fastembed",
+    "name": "FastEmbed",
+    "description": "Lightweight fast Python library for generating embeddings via ONNX without PyTorch.",
+    "tasks": [
+      "Embeddings",
+      "Semantic Search"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Qdrant",
+    "developer_type": "Open-Source",
+    "github_repo": "qdrant/fastembed",
+    "depends_on": [
+      "onnxruntime"
+    ],
+    "integrates_with": [
+      "qdrant",
+      "chromadb",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "sentence-transformers"
+    ],
+    "last_commit_date": "2026-12-11T20:59:44Z",
+    "stars": 3334,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "transformers",
+    "name": "Hugging Face Transformers",
+    "description": "Core open-source library for state-of-the-art pretrained ML models.",
+    "tasks": [
+      "Model Hub",
+      "Fine-Tuning"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Hugging Face",
+    "developer_type": "Corporate",
+    "github_repo": "huggingface/transformers",
+    "depends_on": [
+      "pytorch"
+    ],
+    "integrates_with": [
+      "vllm",
+      "peft",
+      "unsloth"
+    ],
+    "alternatives": [
+      "mlx"
+    ],
+    "last_commit_date": "2026-12-12T01:50:55Z",
+    "stars": 169733,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "peft",
+    "name": "PEFT",
+    "description": "Hugging Face library for Parameter-Efficient Fine-Tuning (LoRA, QLoRA, DoRA).",
+    "tasks": [
+      "Fine-Tuning"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Hugging Face",
+    "developer_type": "Corporate",
+    "github_repo": "huggingface/peft",
+    "depends_on": [
+      "pytorch",
+      "transformers"
+    ],
+    "integrates_with": [
+      "axolotl",
+      "unsloth"
+    ],
+    "alternatives": [
+      "unsloth",
+      "torchtune"
+    ],
+    "last_commit_date": "2026-12-11T16:17:35Z",
+    "stars": 21994,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "unsloth",
+    "name": "Unsloth",
+    "description": "Open-source library for 2x faster LLM fine-tuning with 70% less VRAM.",
+    "tasks": [
+      "Fine-Tuning"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Unsloth AI",
+    "developer_type": "Open-Source",
+    "github_repo": "unslothai/unsloth",
+    "depends_on": [
+      "pytorch",
+      "transformers",
+      "peft"
+    ],
+    "integrates_with": [
+      "ollama",
+      "vllm"
+    ],
+    "alternatives": [
+      "axolotl",
+      "llama-factory"
+    ],
+    "last_commit_date": "2026-12-12T05:41:22Z",
+    "stars": 83484,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "axolotl",
+    "name": "Axolotl",
+    "description": "YAML-driven open-source tool to streamline post-training and fine-tuning of LLMs.",
+    "tasks": [
+      "Fine-Tuning"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Axolotl AI",
+    "developer_type": "Open-Source",
+    "github_repo": "axolotl-ai-cloud/axolotl",
+    "depends_on": [
+      "pytorch",
+      "transformers",
+      "peft"
+    ],
+    "integrates_with": [
+      "vllm"
+    ],
+    "alternatives": [
+      "unsloth",
+      "llama-factory"
+    ],
+    "last_commit_date": "2026-12-11T18:23:17Z",
+    "stars": 12787,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "llama-factory",
+    "name": "LLaMA-Factory",
+    "description": "Unified open-source framework for zero-code fine-tuning of 100+ LLMs and VLMs.",
+    "tasks": [
+      "Fine-Tuning"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "hiyouga",
+    "developer_type": "Open-Source",
+    "github_repo": "hiyouga/LLaMA-Factory",
+    "depends_on": [
+      "pytorch",
+      "transformers",
+      "peft"
+    ],
+    "integrates_with": [
+      "vllm"
+    ],
+    "alternatives": [
+      "unsloth",
+      "axolotl"
+    ],
+    "last_commit_date": "2026-12-11T10:27:04Z",
+    "stars": 76507,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "pytorch",
+    "name": "PyTorch",
+    "description": "Foundational open-source deep learning tensor and neural network framework.",
+    "tasks": [
+      "Deep Learning"
+    ],
+    "license": "BSD-3-Clause",
+    "is_open_source": true,
+    "developer": "Linux Foundation",
+    "developer_type": "Open-Source",
+    "github_repo": "pytorch/pytorch",
+    "depends_on": [
+      "numpy"
+    ],
+    "integrates_with": [
+      "transformers",
+      "vllm",
+      "unsloth"
+    ],
+    "alternatives": [
+      "jax",
+      "mlx"
+    ],
+    "last_commit_date": "2026-12-12T05:33:08Z",
+    "stars": 105929,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "neo4j",
+    "name": "Neo4j",
+    "description": "Native graph database platform used for knowledge graphs and Graph-RAG.",
+    "tasks": [
+      "Knowledge Graph",
+      "Graph-RAG"
+    ],
+    "license": "GPL-3.0",
+    "is_open_source": true,
+    "developer": "Neo4j",
+    "developer_type": "Corporate",
+    "github_repo": "neo4j/neo4j",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "lightrag"
+    ],
+    "alternatives": [
+      "falkordb",
+      "kuzu"
+    ],
+    "last_commit_date": "2026-12-10T11:50:24Z",
+    "stars": 17547,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "babyagi",
+    "name": "BabyAGI",
+    "description": "Early experimental Python script for task-driven autonomous AI agents.",
+    "tasks": [
+      "Autonomous Agent"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Yohei Nakajima",
+    "developer_type": "Open-Source",
+    "github_repo": "yoheinakajima/babyagi",
+    "depends_on": [
+      "pinecone"
+    ],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "langgraph",
+      "crewai",
+      "smolagents"
+    ],
+    "last_commit_date": "2026-01-31T05:05:45Z",
+    "stars": 22364,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "gpt-engineer",
+    "name": "GPT-Engineer",
+    "description": "Early CLI tool that generates an entire codebase from a single prompt (superseded by Lovable).",
+    "tasks": [
+      "AI Coding",
+      "Autonomous Agent"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Anton Osika",
+    "developer_type": "Open-Source",
+    "github_repo": "gpt-engineer-org/gpt-engineer",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "aider",
+      "openhands",
+      "cline"
+    ],
+    "last_commit_date": "2025-05-14T10:15:10Z",
+    "stars": 54918,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "agentgpt",
+    "name": "AgentGPT",
+    "description": "Browser-based autonomous AI agent runner from the 2023 AutoGPT wave.",
+    "tasks": [
+      "Autonomous Agent"
+    ],
+    "license": "GPL-3.0",
+    "is_open_source": true,
+    "developer": "Reworkd",
+    "developer_type": "Open-Source",
+    "github_repo": "reworkd/AgentGPT",
+    "depends_on": [
+      "langchain"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "dify",
+      "crewai",
+      "langgraph"
+    ],
+    "last_commit_date": "2025-04-29T01:19:32Z",
+    "stars": 36266,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "superagi",
+    "name": "SuperAGI",
+    "description": "Early dev-first open-source autonomous AI agent framework with stagnant maintenance.",
+    "tasks": [
+      "Autonomous Agent",
+      "Agent Orchestration"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "TransformerOptimus",
+    "developer_type": "Open-Source",
+    "github_repo": "TransformerOptimus/SuperAGI",
+    "depends_on": [
+      "pinecone",
+      "postgresql"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "langgraph",
+      "crewai",
+      "dify"
+    ],
+    "last_commit_date": "2025-01-22T22:14:07Z",
+    "stars": 17767,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "embedchain",
+    "name": "Embedchain",
+    "description": "Early RAG wrapper framework later pivoted and merged into Mem0.",
+    "tasks": [
+      "RAG"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "Mem0",
+    "developer_type": "Open-Source",
+    "github_repo": "embedchain/embedchain",
+    "depends_on": [
+      "chromadb",
+      "langchain"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "llamaindex",
+      "haystack",
+      "lightrag"
+    ],
+    "last_commit_date": "2026-12-11T12:50:25Z",
+    "stars": 70374,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "localgpt",
+    "name": "LocalGPT",
+    "description": "Early private document chat script using local models and ChromaDB.",
+    "tasks": [
+      "RAG",
+      "Local AI UI"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "PromtEngineer",
+    "developer_type": "Open-Source",
+    "github_repo": "PromtEngineer/localGPT",
+    "depends_on": [
+      "langchain",
+      "chromadb"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "anythingllm",
+      "open-webui"
+    ],
+    "last_commit_date": "2026-08-26T04:52:30Z",
+    "stars": 22187,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "gpt4all-legacy",
+    "name": "GPT4All",
+    "description": "Local LLM desktop and Python ecosystem largely eclipsed by Ollama and llama.cpp.",
+    "tasks": [
+      "Local Inference",
+      "Local AI UI"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Nomic AI",
+    "developer_type": "Corporate",
+    "github_repo": "nomic-ai/gpt4all",
+    "depends_on": [
+      "llama-cpp"
+    ],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "ollama",
+      "jan",
+      "open-webui"
+    ],
+    "last_commit_date": "2025-05-27T20:05:19Z",
+    "stars": 77324,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "semantic-kernel-v0",
+    "name": "Guidance (Legacy)",
+    "description": "Constrained generation language with slower ecosystem adoption compared to Outlines/Instructor.",
+    "tasks": [
+      "Structured Output"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Guidance AI",
+    "developer_type": "Open-Source",
+    "github_repo": "guidance-ai/guidance",
+    "depends_on": [
+      "transformers"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "outlines",
+      "instructor",
+      "pydantic-ai"
+    ],
+    "last_commit_date": "2026-05-21T17:08:04Z",
+    "stars": 21836,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "chatdev",
+    "name": "ChatDev",
+    "description": "Early multi-agent software company simulation framework from 2023.",
+    "tasks": [
+      "Multi-Agent",
+      "AI Coding"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "OpenBMB",
+    "developer_type": "Open-Source",
+    "github_repo": "OpenBMB/ChatDev",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "openhands",
+      "crewai",
+      "langgraph"
+    ],
+    "last_commit_date": "2026-11-06T07:37:13Z",
+    "stars": 34963,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "metagpt",
+    "name": "MetaGPT",
+    "description": "Multi-agent framework assigning SOP roles to LLMs for software generation.",
+    "tasks": [
+      "Multi-Agent",
+      "AI Coding"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "DeepWisdom",
+    "developer_type": "Open-Source",
+    "github_repo": "geekan/MetaGPT",
+    "depends_on": [
+      "pydantic"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "openhands",
+      "crewai",
+      "langgraph"
+    ],
+    "last_commit_date": "2026-01-21T10:12:33Z",
+    "stars": 71626,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "h2ogpt",
+    "name": "h2oGPT",
+    "description": "Early private local document Q&A and LLM fine-tuning suite.",
+    "tasks": [
+      "RAG",
+      "Local AI UI"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "H2O.ai",
+    "developer_type": "Corporate",
+    "github_repo": "h2oai/h2ogpt",
+    "depends_on": [
+      "chromadb",
+      "langchain"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "anythingllm",
+      "open-webui"
+    ],
+    "last_commit_date": "2025-10-09T23:30:01Z",
+    "stars": 11915,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "fastchat",
+    "name": "FastChat",
+    "description": "LMSYS open platform for training and serving Vicuna-era LLMs (superseded by SGLang/vLLM).",
+    "tasks": [
+      "Model Serving",
+      "LLM Inference"
+    ],
+    "license": "Apache-2.0",
+    "is_open_source": true,
+    "developer": "LMSYS",
+    "developer_type": "Open-Source",
+    "github_repo": "lm-sys/FastChat",
+    "depends_on": [
+      "pytorch",
+      "transformers"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "sglang",
+      "vllm"
+    ],
+    "last_commit_date": "2026-05-01T00:25:53Z",
+    "stars": 39552,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "text-generation-webui",
+    "name": "oobabooga WebUI",
+    "description": "Gradio web UI for local LLMs from the 2023 era, largely replaced by Open WebUI and Ollama.",
+    "tasks": [
+      "Local AI UI",
+      "Local Inference"
+    ],
+    "license": "AGPL-3.0",
+    "is_open_source": true,
+    "developer": "oobabooga",
+    "developer_type": "Open-Source",
+    "github_repo": "oobabooga/text-generation-webui",
+    "depends_on": [
+      "gradio",
+      "llama-cpp"
+    ],
+    "integrates_with": [],
+    "alternatives": [
+      "open-webui",
+      "ollama",
+      "jan"
+    ],
+    "last_commit_date": "2026-08-17T17:38:16Z",
+    "stars": 47762,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "kuzu",
+    "name": "KuzuDB",
+    "description": "Embedded property graph database whose GitHub repository was archived.",
+    "tasks": [
+      "Knowledge Graph"
+    ],
+    "license": "MIT",
+    "is_open_source": true,
+    "developer": "Kuzu",
+    "developer_type": "Open-Source",
+    "github_repo": "kuzudb/kuzu",
+    "depends_on": [],
+    "integrates_with": [
+      "llamaindex",
+      "langchain"
+    ],
+    "alternatives": [
+      "neo4j",
+      "falkordb"
+    ],
+    "last_commit_date": "2025-10-10T15:34:00Z",
+    "stars": 4024,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "falkordb",
+    "name": "FalkorDB",
+    "description": "Low-latency Redis-based property graph database built for Graph-RAG.",
+    "tasks": [
+      "Knowledge Graph",
+      "Graph-RAG"
+    ],
+    "license": "SSPL-1.0",
+    "is_open_source": false,
+    "developer": "FalkorDB",
+    "developer_type": "Corporate",
+    "github_repo": "FalkorDB/FalkorDB",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex"
+    ],
+    "alternatives": [
+      "neo4j"
+    ],
+    "last_commit_date": "2026-12-12T00:35:44Z",
+    "stars": 10589,
+    "is_deprecated": false
+  },
+  {
+    "tool_id": "gpt-5",
+    "name": "GPT-5 (Retired)",
+    "description": "OpenAI flagship model shut down on Dec 11, 2026; API requests now fail.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol",
+      "claude-sonnet-5-5"
+    ],
+    "last_commit_date": "2026-12-11T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-5-mini",
+    "name": "GPT-5 mini (Retired)",
+    "description": "OpenAI compact model shut down on Dec 11, 2026; superseded by GPT-6.1 Terra.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.1-terra"
+    ],
+    "last_commit_date": "2026-12-11T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-5-nano",
+    "name": "GPT-5 nano (Retired)",
+    "description": "OpenAI ultra-lightweight model shut down on Dec 11, 2026; superseded by GPT-6 Luna.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6-luna"
+    ],
+    "last_commit_date": "2026-12-11T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-5-pro",
+    "name": "GPT-5 Pro (Retired)",
+    "description": "OpenAI high-compute reasoning variant shut down on Dec 11, 2026.",
+    "tasks": [
+      "LLM API",
+      "Reasoning"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol"
+    ],
+    "last_commit_date": "2026-12-11T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "o3",
+    "name": "OpenAI o3 (Retired)",
+    "description": "OpenAI reasoning model shut down on Dec 11, 2026; superseded by GPT-6.1/6.2 Sol.",
+    "tasks": [
+      "LLM API",
+      "Reasoning"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol"
+    ],
+    "last_commit_date": "2026-12-11T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "o3-pro",
+    "name": "OpenAI o3-pro (Retired)",
+    "description": "OpenAI extended reasoning model shut down on Dec 11, 2026.",
+    "tasks": [
+      "LLM API",
+      "Reasoning"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol"
+    ],
+    "last_commit_date": "2026-12-11T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-image-1.5",
+    "name": "GPT Image 1.5 (Retired)",
+    "description": "OpenAI image generation model shut down on Dec 1, 2026; replaced by GPT Image 2.6.",
+    "tasks": [
+      "Image Generation",
+      "LLM API"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": [
+      "gpt-image-2.6"
+    ],
+    "last_commit_date": "2026-12-01T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-image-1-mini",
+    "name": "GPT Image 1 mini (Retired)",
+    "description": "OpenAI lightweight image model shut down on Dec 1, 2026; replaced by GPT Image 2.6.",
+    "tasks": [
+      "Image Generation",
+      "LLM API"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "gpt-image-2.6"
+    ],
+    "last_commit_date": "2026-12-01T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-4o-2024-08-06",
+    "name": "GPT-4o (Sunsetting)",
+    "description": "Legacy OpenAI multimodal snapshot scheduled for full shutdown on Jan 14, 2027.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6-luna"
+    ],
+    "last_commit_date": "2027-01-14T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-4.1",
+    "name": "GPT-4.1 (Sunsetting)",
+    "description": "OpenAI dated 2025 API model scheduled for full shutdown on Jan 14, 2027.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6-luna"
+    ],
+    "last_commit_date": "2027-01-14T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-4o-mini-tts",
+    "name": "GPT-4o mini TTS (Sunsetting)",
+    "description": "OpenAI text-to-speech model scheduled for shutdown on Jan 6, 2027; replaced by GPT Realtime 2.1 mini.",
+    "tasks": [
+      "Audio",
+      "LLM API"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": [
+      "gpt-realtime-2.1-mini"
+    ],
+    "last_commit_date": "2027-01-06T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "claude-sonnet-4-5",
+    "name": "Claude Sonnet 4.5 (Retired)",
+    "description": "Anthropic model retired on Nov 30, 2026; API calls fail unless migrated to Claude Sonnet 5.5.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Anthropic",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "claude-sonnet-5-5"
+    ],
+    "last_commit_date": "2026-11-30T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "claude-opus-4-5",
+    "name": "Claude Opus 4.5 (Sunsetting)",
+    "description": "Anthropic flagship model scheduled for retirement on Jan 22, 2027; replaced by Claude Opus 5.5.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Anthropic",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "claude-opus-5-5"
+    ],
+    "last_commit_date": "2027-01-22T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gemini-2.5-pro",
+    "name": "Gemini 2.5 Pro (Rerouted)",
+    "description": "Google Gemini model deprecated and rerouted on Dec 1, 2026 to newer Gemini 3.8 Flash endpoints.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Google",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "gemini-3.8-flash"
+    ],
+    "last_commit_date": "2026-12-01T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gemini-2.5-flash",
+    "name": "Gemini 2.5 Flash (Rerouted)",
+    "description": "Google Gemini model deprecated and rerouted on Dec 1, 2026 to Gemini 3.5 Flash-Lite.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Google",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gemini-3.5-flash-lite"
+    ],
+    "last_commit_date": "2026-12-01T00:00:00Z",
+    "stars": 0,
+    "is_deprecated": true
+  },
+  {
+    "tool_id": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "description": "OpenAI current flagship reasoning and multimodal API model replacing GPT-5 and o3.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model",
+      "Reasoning"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "claude-sonnet-5-5",
+      "gemini-3.8-flash"
+    ]
+  },
+  {
+    "tool_id": "gpt-6.1-terra",
+    "name": "GPT-6.1 Terra",
+    "description": "OpenAI fast cost-efficient general-purpose API model replacing GPT-5 mini.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  {
+    "tool_id": "gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "description": "OpenAI ultra-lightweight low-latency API model replacing GPT-5 nano, GPT-4o, and GPT-4.1.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  {
+    "tool_id": "gpt-image-2.6",
+    "name": "GPT Image 2.6",
+    "description": "OpenAI current image generation API model replacing GPT Image 1.5 and 1 mini.",
+    "tasks": [
+      "Image Generation",
+      "LLM API"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain"
+    ],
+    "alternatives": []
+  },
+  {
+    "tool_id": "gpt-realtime-2.1-mini",
+    "name": "GPT Realtime 2.1 mini",
+    "description": "OpenAI low-latency speech and audio API model replacing GPT-4o mini TTS.",
+    "tasks": [
+      "Audio",
+      "LLM API"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "OpenAI",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [],
+    "alternatives": []
+  },
+  {
+    "tool_id": "claude-sonnet-5-5",
+    "name": "Claude Sonnet 5.5",
+    "description": "Anthropic current balanced coding and reasoning API model replacing Claude Sonnet 4.5.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model",
+      "AI Coding"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Anthropic",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol",
+      "gemini-3.8-flash"
+    ]
+  },
+  {
+    "tool_id": "claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "description": "Anthropic current frontier flagship API model replacing Claude Opus 4.5.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model",
+      "Reasoning"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Anthropic",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol"
+    ]
+  },
+  {
+    "tool_id": "gemini-3.8-flash",
+    "name": "Gemini 3.8 Flash",
+    "description": "Google high-speed multimodal reasoning API model replacing Gemini 2.5 Pro.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Google",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "llamaindex",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6.2-sol",
+      "claude-sonnet-5-5"
+    ]
+  },
+  {
+    "tool_id": "gemini-3.5-flash-lite",
+    "name": "Gemini 3.5 Flash-Lite",
+    "description": "Google ultra-fast low-cost API model replacing Gemini 2.5 Flash.",
+    "tasks": [
+      "LLM API",
+      "Foundation Model"
+    ],
+    "license": "Proprietary",
+    "is_open_source": false,
+    "developer": "Google",
+    "developer_type": "Corporate",
+    "github_repo": "",
+    "depends_on": [],
+    "integrates_with": [
+      "langchain",
+      "litellm"
+    ],
+    "alternatives": [
+      "gpt-6-luna"
+    ]
+  }
+]

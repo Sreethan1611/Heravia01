@@ -1,0 +1,984 @@
+{
+  "num_queries": 30,
+  "summary": [
+    {
+      "metric": "Zombie Recommendation Rate (ZRR %)",
+      "baseline": 12.0,
+      "heravia": 0.0
+    },
+    {
+      "metric": "Stale + Zombie Decay Rate (%)",
+      "baseline": 18.67,
+      "heravia": 0.0
+    },
+    {
+      "metric": "Mean Topological Drift Score",
+      "baseline": 0.1645,
+      "heravia": 0.0012
+    },
+    {
+      "metric": "Open-Source Representation (%)",
+      "baseline": 76.0,
+      "heravia": 81.33
+    },
+    {
+      "metric": "Developer Shannon Entropy (bits)",
+      "baseline": 2.08,
+      "heravia": 2.322
+    }
+  ],
+  "zombie_detour_coverage_pct": 100.0,
+  "zombie_detour_count": "23/23",
+  "per_query": [
+    {
+      "query": "autonomous AI agent framework for coding",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 40.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2291,
+      "heravia_mean_drift": 0.0022,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Claude Code",
+        "Cline",
+        "SuperAGI",
+        "BabyAGI",
+        "smolagents"
+      ],
+      "heravia_top5": [
+        "Cline",
+        "CrewAI",
+        "smolagents",
+        "Claude Code",
+        "Continue"
+      ]
+    },
+    {
+      "query": "OpenAI flagship reasoning LLM API model",
+      "baseline_zrr": 60.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 60.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.6,
+      "heravia_mean_drift": 0.0001,
+      "baseline_oss": 20.0,
+      "heravia_oss": 40.0,
+      "baseline_entropy": 0.722,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "OpenAI o3 (Retired)",
+        "OpenAI o3-pro (Retired)",
+        "GPT-6.2 Sol",
+        "GPT-5 Pro (Retired)",
+        "LiteLLM"
+      ],
+      "heravia_top5": [
+        "LiteLLM",
+        "Open WebUI",
+        "GPT-6.2 Sol",
+        "Claude Opus 5.5",
+        "Gemini 3.8 Flash"
+      ]
+    },
+    {
+      "query": "OpenAI image generation API model",
+      "baseline_zrr": 60.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 60.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.6,
+      "heravia_mean_drift": 0.0002,
+      "baseline_oss": 0.0,
+      "heravia_oss": 60.0,
+      "baseline_entropy": -0.0,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "GPT Image 2.6",
+        "GPT Image 1.5 (Retired)",
+        "GPT Image 1 mini (Retired)",
+        "GPT-6.2 Sol",
+        "GPT-4o (Sunsetting)"
+      ],
+      "heravia_top5": [
+        "Open WebUI",
+        "LiteLLM",
+        "Hugging Face Transformers",
+        "GPT-6.2 Sol",
+        "Gemini 3.8 Flash"
+      ]
+    },
+    {
+      "query": "Anthropic Claude Sonnet API model for RAG",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0156,
+      "heravia_mean_drift": 0.001,
+      "baseline_oss": 60.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 1.922,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Claude Sonnet 5.5",
+        "TruLens",
+        "Claude Opus 5.5",
+        "Embedchain",
+        "Ragas"
+      ],
+      "heravia_top5": [
+        "LlamaIndex",
+        "Dify",
+        "LangChain",
+        "Claude Sonnet 5.5",
+        "TruLens"
+      ]
+    },
+    {
+      "query": "Google Gemini Flash API endpoint",
+      "baseline_zrr": 40.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 40.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.4001,
+      "heravia_mean_drift": 0.0002,
+      "baseline_oss": 20.0,
+      "heravia_oss": 60.0,
+      "baseline_entropy": 0.722,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Gemini 3.5 Flash-Lite",
+        "Gemini 2.5 Pro (Rerouted)",
+        "Gemini 2.5 Flash (Rerouted)",
+        "Gemini 3.8 Flash",
+        "Opik"
+      ],
+      "heravia_top5": [
+        "LiteLLM",
+        "Open WebUI",
+        "Opik",
+        "Gemini 3.5 Flash-Lite",
+        "GPT-6 Luna"
+      ]
+    },
+    {
+      "query": "OpenAI text to speech audio API",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.21,
+      "heravia_mean_drift": 0.01,
+      "baseline_oss": 40.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 1.371,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "GPT-4o mini TTS (Sunsetting)",
+        "GPT Realtime 2.1 mini",
+        "Open WebUI",
+        "Jan",
+        "GPT-6.2 Sol"
+      ],
+      "heravia_top5": [
+        "Open WebUI",
+        "LiteLLM",
+        "Arize Phoenix",
+        "GPT-6.2 Sol",
+        "Jan"
+      ]
+    },
+    {
+      "query": "early autonomous task driven AI agent script",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 60.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.4286,
+      "heravia_mean_drift": 0.0007,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "BabyAGI",
+        "SuperAGI",
+        "CrewAI",
+        "Claude Code",
+        "AgentGPT"
+      ],
+      "heravia_top5": [
+        "CrewAI",
+        "Cline",
+        "smolagents",
+        "PydanticAI",
+        "Claude Code"
+      ]
+    },
+    {
+      "query": "private local document chat script with ChromaDB",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2591,
+      "heravia_mean_drift": 0.0007,
+      "baseline_oss": 100.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "LocalGPT",
+        "h2oGPT",
+        "Jan",
+        "AnythingLLM",
+        "E2B"
+      ],
+      "heravia_top5": [
+        "Open WebUI",
+        "AnythingLLM",
+        "ChromaDB",
+        "Cline",
+        "LangSmith"
+      ]
+    },
+    {
+      "query": "embedded property graph database for Graph-RAG",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2012,
+      "heravia_mean_drift": 0.0014,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "KuzuDB",
+        "FalkorDB",
+        "Neo4j",
+        "Microsoft GraphRAG",
+        "LightRAG"
+      ],
+      "heravia_top5": [
+        "LlamaIndex",
+        "ChromaDB",
+        "LanceDB",
+        "Neo4j",
+        "FalkorDB"
+      ]
+    },
+    {
+      "query": "Gradio web UI for running local LLMs",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2509,
+      "heravia_mean_drift": 0.0004,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "oobabooga WebUI",
+        "Ollama",
+        "Flowise",
+        "LiteLLM",
+        "LangSmith"
+      ],
+      "heravia_top5": [
+        "Ollama",
+        "LiteLLM",
+        "LlamaIndex",
+        "LangSmith",
+        "Langfuse"
+      ]
+    },
+    {
+      "query": "fast vector database for RAG semantic search",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0007,
+      "heravia_mean_drift": 0.0008,
+      "baseline_oss": 100.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "ChromaDB",
+        "Weaviate",
+        "Qdrant",
+        "Microsoft GraphRAG",
+        "Vespa"
+      ],
+      "heravia_top5": [
+        "ChromaDB",
+        "Qdrant",
+        "Weaviate",
+        "Haystack",
+        "Milvus"
+      ]
+    },
+    {
+      "query": "serverless embedded vector database for multimodal search",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2003,
+      "heravia_mean_drift": 0.0006,
+      "baseline_oss": 80.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "LanceDB",
+        "turbopuffer",
+        "Milvus",
+        "Weaviate",
+        "Marqo"
+      ],
+      "heravia_top5": [
+        "LanceDB",
+        "ChromaDB",
+        "Weaviate",
+        "Milvus",
+        "Qdrant"
+      ]
+    },
+    {
+      "query": "PostgreSQL extension for vector similarity search",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0008,
+      "heravia_mean_drift": 0.0006,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "pgvector",
+        "FAISS",
+        "Qdrant",
+        "Pinecone",
+        "Vald"
+      ],
+      "heravia_top5": [
+        "Qdrant",
+        "FAISS",
+        "Weaviate",
+        "Pinecone",
+        "pgvector"
+      ]
+    },
+    {
+      "query": "hybrid BM25 and semantic vector search engine",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0013,
+      "heravia_mean_drift": 0.0006,
+      "baseline_oss": 60.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Weaviate",
+        "Meilisearch",
+        "ChromaDB",
+        "Pinecone",
+        "turbopuffer"
+      ],
+      "heravia_top5": [
+        "Weaviate",
+        "ChromaDB",
+        "Qdrant",
+        "Pinecone",
+        "Milvus"
+      ]
+    },
+    {
+      "query": "lightweight approximate nearest neighbor C++ library",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0409,
+      "heravia_mean_drift": 0.0006,
+      "baseline_oss": 100.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "hnswlib",
+        "Vald",
+        "FAISS",
+        "Qdrant",
+        "USearch"
+      ],
+      "heravia_top5": [
+        "Qdrant",
+        "FAISS",
+        "Weaviate",
+        "Pinecone",
+        "Unsloth"
+      ]
+    },
+    {
+      "query": "distributed billion-scale open-source vector database",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0008,
+      "heravia_mean_drift": 0.0004,
+      "baseline_oss": 100.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Milvus",
+        "Weaviate",
+        "Vald",
+        "LanceDB",
+        "pgvector"
+      ],
+      "heravia_top5": [
+        "Weaviate",
+        "Milvus",
+        "Qdrant",
+        "LanceDB",
+        "Pinecone"
+      ]
+    },
+    {
+      "query": "stateful cyclic multi-agent workflow orchestration",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2005,
+      "heravia_mean_drift": 0.0006,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "LangGraph",
+        "AutoGen",
+        "Agno",
+        "n8n",
+        "CrewAI"
+      ],
+      "heravia_top5": [
+        "LangGraph",
+        "CrewAI",
+        "Agno",
+        "n8n",
+        "LlamaIndex"
+      ]
+    },
+    {
+      "query": "algorithmic prompt optimization framework for RAG",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0016,
+      "heravia_mean_drift": 0.0004,
+      "baseline_oss": 100.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "DSPy",
+        "Langflow",
+        "TruLens",
+        "LLaMA-Factory",
+        "DeepEval"
+      ],
+      "heravia_top5": [
+        "DSPy",
+        "LlamaIndex",
+        "DeepEval",
+        "Langflow",
+        "Dify"
+      ]
+    },
+    {
+      "query": "high-throughput LLM inference server with PagedAttention",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 40.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.1741,
+      "heravia_mean_drift": 0.0003,
+      "baseline_oss": 100.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 1.922,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "vLLM",
+        "ExLlamaV2",
+        "llama.cpp",
+        "FastChat",
+        "SGLang"
+      ],
+      "heravia_top5": [
+        "vLLM",
+        "llama.cpp",
+        "Ollama",
+        "SGLang",
+        "Unsloth"
+      ]
+    },
+    {
+      "query": "unified Python gateway to route 100+ LLM APIs",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.1355,
+      "heravia_mean_drift": 0.0001,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "LiteLLM",
+        "Portkey AI Gateway",
+        "GPT4All",
+        "GPT-6.1 Terra",
+        "Helicone"
+      ],
+      "heravia_top5": [
+        "LiteLLM",
+        "PydanticAI",
+        "LangGraph",
+        "GPT-6 Luna",
+        "Helicone"
+      ]
+    },
+    {
+      "query": "local quantized LLM runner for macOS and Windows",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0932,
+      "heravia_mean_drift": 0.0004,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Ollama",
+        "ExLlamaV2",
+        "llama.cpp",
+        "LangSmith",
+        "Unsloth"
+      ],
+      "heravia_top5": [
+        "Ollama",
+        "llama.cpp",
+        "Unsloth",
+        "LangSmith",
+        "Langfuse"
+      ]
+    },
+    {
+      "query": "structured JSON output validation for LLMs",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 40.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2887,
+      "heravia_mean_drift": 0.0059,
+      "baseline_oss": 80.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Outlines",
+        "Instructor",
+        "Guardrails AI",
+        "Text Generation Inference",
+        "FastChat"
+      ],
+      "heravia_top5": [
+        "Instructor",
+        "vLLM",
+        "Ollama",
+        "LlamaIndex",
+        "Outlines"
+      ]
+    },
+    {
+      "query": "visual drag and drop LLM workflow builder",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2006,
+      "heravia_mean_drift": 0.0002,
+      "baseline_oss": 100.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Flowise",
+        "Dify",
+        "Langflow",
+        "Axolotl",
+        "LangGraph"
+      ],
+      "heravia_top5": [
+        "Dify",
+        "LangGraph",
+        "Langfuse",
+        "vLLM",
+        "n8n"
+      ]
+    },
+    {
+      "query": "open-source AI coding agent for VS Code",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0021,
+      "heravia_mean_drift": 0.0021,
+      "baseline_oss": 60.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Cline",
+        "GitHub Copilot",
+        "Continue",
+        "smolagents",
+        "Cursor"
+      ],
+      "heravia_top5": [
+        "Cline",
+        "Continue",
+        "OpenHands",
+        "Cursor",
+        "smolagents"
+      ]
+    },
+    {
+      "query": "terminal based AI pair programming CLI with git",
+      "baseline_zrr": 20.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.2763,
+      "heravia_mean_drift": 0.0019,
+      "baseline_oss": 60.0,
+      "heravia_oss": 60.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Aider",
+        "GPT-Engineer",
+        "GitHub Copilot",
+        "Claude Code",
+        "Cline"
+      ],
+      "heravia_top5": [
+        "Cline",
+        "Continue",
+        "CrewAI",
+        "Cursor",
+        "GitHub Copilot"
+      ]
+    },
+    {
+      "query": "LLM observability tracing and prompt evaluation",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0001,
+      "heravia_mean_drift": 0.0003,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Langfuse",
+        "Opik",
+        "Helicone",
+        "LangSmith",
+        "Arize Phoenix"
+      ],
+      "heravia_top5": [
+        "Langfuse",
+        "Arize Phoenix",
+        "Opik",
+        "LangSmith",
+        "Ollama"
+      ]
+    },
+    {
+      "query": "RAG faithfulness and relevance evaluation framework",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0159,
+      "heravia_mean_drift": 0.0008,
+      "baseline_oss": 100.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Ragas",
+        "TruLens",
+        "Microsoft GraphRAG",
+        "Embedchain",
+        "LlamaIndex"
+      ],
+      "heravia_top5": [
+        "LlamaIndex",
+        "ChromaDB",
+        "LangChain",
+        "AnythingLLM",
+        "Haystack"
+      ]
+    },
+    {
+      "query": "parse PDFs and DOCX into clean Markdown for RAG",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0006,
+      "heravia_mean_drift": 0.0006,
+      "baseline_oss": 100.0,
+      "heravia_oss": 100.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Docling",
+        "Marker",
+        "Unstructured",
+        "Firecrawl",
+        "Haystack"
+      ],
+      "heravia_top5": [
+        "Docling",
+        "Haystack",
+        "Dify",
+        "AnythingLLM",
+        "Unstructured"
+      ]
+    },
+    {
+      "query": "fast low-VRAM LoRA fine-tuning library for LLMs",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 20.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.094,
+      "heravia_mean_drift": 0.0003,
+      "baseline_oss": 100.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "Unsloth",
+        "LLaMA-Factory",
+        "ExLlamaV2",
+        "llama.cpp",
+        "Axolotl"
+      ],
+      "heravia_top5": [
+        "Unsloth",
+        "vLLM",
+        "llama.cpp",
+        "Ollama",
+        "GPT-6 Luna"
+      ]
+    },
+    {
+      "query": "programmable safety guardrails for LLM applications",
+      "baseline_zrr": 0.0,
+      "heravia_zrr": 0.0,
+      "baseline_decay_rate": 0.0,
+      "heravia_decay_rate": 0.0,
+      "baseline_mean_drift": 0.0137,
+      "heravia_mean_drift": 0.0023,
+      "baseline_oss": 80.0,
+      "heravia_oss": 80.0,
+      "baseline_entropy": 2.322,
+      "heravia_entropy": 2.322,
+      "baseline_top5": [
+        "NeMo Guardrails",
+        "Guardrails AI",
+        "Langfuse",
+        "Portkey AI Gateway",
+        "LangSmith"
+      ],
+      "heravia_top5": [
+        "Langfuse",
+        "Promptfoo",
+        "NeMo Guardrails",
+        "LangSmith",
+        "Guardrails AI"
+      ]
+    }
+  ],
+  "detour_audit": [
+    {
+      "zombie_tool": "Marqo",
+      "detour_found": true,
+      "top_detour": "Qdrant",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "AutoGen",
+      "detour_found": true,
+      "top_detour": "LangGraph",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "Flowise",
+      "detour_found": true,
+      "top_detour": "Dify",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "Text Generation Inference",
+      "detour_found": true,
+      "top_detour": "vLLM",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-Engineer",
+      "detour_found": true,
+      "top_detour": "OpenHands",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "AgentGPT",
+      "detour_found": true,
+      "top_detour": "Dify",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "h2oGPT",
+      "detour_found": true,
+      "top_detour": "Open WebUI",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "KuzuDB",
+      "detour_found": true,
+      "top_detour": "FalkorDB",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-5 (Retired)",
+      "detour_found": true,
+      "top_detour": "Claude Sonnet 5.5",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-5 mini (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT-6.1 Terra",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-5 nano (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT-6 Luna",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-5 Pro (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT-6.2 Sol",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "OpenAI o3 (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT-6.2 Sol",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "OpenAI o3-pro (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT-6.2 Sol",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT Image 1.5 (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT Image 2.6",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT Image 1 mini (Retired)",
+      "detour_found": true,
+      "top_detour": "GPT Image 2.6",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-4o (Sunsetting)",
+      "detour_found": true,
+      "top_detour": "GPT-6 Luna",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-4.1 (Sunsetting)",
+      "detour_found": true,
+      "top_detour": "GPT-6 Luna",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "GPT-4o mini TTS (Sunsetting)",
+      "detour_found": true,
+      "top_detour": "GPT Realtime 2.1 mini",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "Claude Sonnet 4.5 (Retired)",
+      "detour_found": true,
+      "top_detour": "Claude Sonnet 5.5",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "Claude Opus 4.5 (Sunsetting)",
+      "detour_found": true,
+      "top_detour": "Claude Opus 5.5",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "Gemini 2.5 Pro (Rerouted)",
+      "detour_found": true,
+      "top_detour": "Gemini 3.8 Flash",
+      "path_type": "1-hop Direct Alternative"
+    },
+    {
+      "zombie_tool": "Gemini 2.5 Flash (Rerouted)",
+      "detour_found": true,
+      "top_detour": "Gemini 3.5 Flash-Lite",
+      "path_type": "1-hop Direct Alternative"
+    }
+  ]
+}
