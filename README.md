@@ -78,12 +78,21 @@ Environment Variables (`.env` supported automatically at startup; never commit r
 - `HERAVIA_SESSION_TTL_DAYS`: Conversation session expiration TTL in days (default: `14`).
 - `HERAVIA_COOKIE_SECURE`: Set `1` in production behind HTTPS proxies to force `Secure` on the anonymous `heravia_uid` cookie (default: `0`; also auto-enabled when `request.is_secure` is true).
 - `NEO4J_URI`, `NEO4J_DATABASE`, `NEO4J_PASSWORD`, `NEO4J_USERNAME` (optional if matching database): Neo4j AuraDB HTTPS Query API v2 credentials used exclusively by `"research"` engine (`Heravia/src/research_adapter.py`).
-- `HERAVIA_CHROMA_PATH`, `HERAVIA_CHROMA_COLLECTION`: Local ChromaDB store path and collection name (defaults: `./chroma_db` / `Heravia/chroma_db`, `heravia_tools`).
+- `HERAVIA_CHROMA_PATH`, `HERAVIA_CHROMA_COLLECTION`: Local ChromaDB store path and collection name (defaults: `./chroma_db` / `Heravia/chroma_db`, `heravia_tools`). Optional when `chromadb` is installed locally; omitted safely from `pyproject.toml` to prevent Render OOMs.
+- `HERAVIA_RESEARCH_BACKEND`: Candidate retriever backend (`auto` [default], `chroma`, or `lexical`). In `auto` mode, Research Mode uses ChromaDB when installed and automatically falls back to the zero-dependency pure-Python `lexical_bm25` retriever over `Heravia/data/tools_enriched.json` when `chromadb` is absent (e.g., Render Free Tier).
 - `HERAVIA_NEO4J_TIMEOUT`, `HERAVIA_RESEARCH_META_TTL`: Neo4j HTTPS timeout (`10.0s`) and metadata cache TTL (`900s`).
+
+Render Deployment
+Use the following start command on Render so SSE streaming, thread pools, and nested `Heravia/` paths work cleanly without installing heavy `chromadb`/`onnxruntime` packages:
+`gunicorn --chdir Heravia --worker-class gthread --workers 1 --threads 8 --bind 0.0.0.0:$PORT main:app`
+
+Required Render environment variables:
+- Research Mode (`Heravia Research (Graph + Drift)`): `NEO4J_URI`, `NEO4J_USERNAME` (e.g., `neo4j` or database instance id), `NEO4J_PASSWORD`, `NEO4J_DATABASE` (plus optional `HERAVIA_RESEARCH_BACKEND=auto`).
+- Standard Modes (`Heravia Fast` / `Deep Discovery`): `SERPER_API_KEY`, `GROQ_AI_API`, plus optional `GEMINI_API_KEY`, `FLASK_SECRET_KEY`, and `HERAVIA_COOKIE_SECURE=1`.
 
 Production Gunicorn Recommendation
 Because `POST /api/discover` streams long-lived Server-Sent Events responses, sync Gunicorn workers bind one worker process per active stream. In production, configure threaded workers (preserving `.replit` defaults where needed):
-`gunicorn --worker-class gthread --threads 8 --bind 0.0.0.0:5000 main:app`
+`gunicorn --chdir Heravia --worker-class gthread --workers 1 --threads 8 --bind 0.0.0.0:$PORT main:app`
 
 Running Tests
 Run the mocked deterministic unit test suite across all Phases 1-6 (no live API keys or dev DB writes required):

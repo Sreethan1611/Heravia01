@@ -630,8 +630,37 @@
 .h-ai-response__text {
   margin-bottom: var(--h-space-6);
   max-width: 100%;
-  white-space: pre-line;
+  line-height: 1.65;
   color: var(--h-text-primary);
+}
+.h-prose__p {
+  margin: 0 0 var(--h-space-3);
+}
+.h-prose__p:last-child,
+.h-prose__list:last-child {
+  margin-bottom: 0;
+}
+.h-prose__heading {
+  font-weight: var(--h-fw-semibold);
+  color: var(--h-text-primary);
+}
+.h-prose__list {
+  margin: 0 0 var(--h-space-3);
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.h-prose__list li {
+  color: var(--h-text-primary);
+}
+.h-prose__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.38em;
+  border-radius: 5px;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border-default);
 }
 .h-ai-response__section-label {
   font-size: var(--h-fs-xs);

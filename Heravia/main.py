@@ -27,6 +27,7 @@ from flask import (
     stream_with_context,
     url_for,
 )
+from markupsafe import Markup, escape
 import requests
 
 try:
@@ -136,6 +137,75 @@ _serper_last_error = threading.local()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'change-this-secret')
+
+_PROSE_INLINE_RE = re.compile(r"(\*\*[^*\n]+?\*\*|`[^`\n]+?`)")
+_PROSE_BULLET_RE = re.compile(r"^\s{0,3}[-*]\s+(.+)$")
+_PROSE_HEADING_RE = re.compile(r"^\s{0,3}#{1,3}\s+(.+)$")
+
+
+def _format_prose_inline_html(text):
+    parts = _PROSE_INLINE_RE.split(text)
+    out = []
+    for part in parts:
+        if not part:
+            continue
+        if len(part) > 4 and part.startswith("**") and part.endswith("**"):
+            out.append(f"<strong>{escape(part[2:-2])}</strong>")
+        elif len(part) > 2 and part.startswith("`") and part.endswith("`"):
+            out.append(f'<code class="h-prose__code">{escape(part[1:-1])}</code>')
+        else:
+            out.append(str(escape(part)))
+    return "".join(out)
+
+
+@app.template_filter("render_safe_prose")
+def render_safe_prose_filter(raw_text):
+    """Render bounded Markdown (**bold**, `code`, bullet lists, paragraphs) using markupsafe.escape."""
+    if not isinstance(raw_text, str):
+        raw_text = "" if raw_text is None else str(raw_text)
+    normalized = raw_text.replace("\r\n", "\n").replace("\r", "\n")
+    if not normalized.strip():
+        return Markup("")
+
+    blocks = []
+    para_lines = []
+    list_items = []
+
+    def _flush_para():
+        if para_lines:
+            joined = "<br>".join(_format_prose_inline_html(ln) for ln in para_lines)
+            blocks.append(f'<p class="h-prose__p">{joined}</p>')
+            para_lines.clear()
+
+    def _flush_list():
+        if list_items:
+            items_html = "".join(f"<li>{_format_prose_inline_html(item)}</li>" for item in list_items)
+            blocks.append(f'<ul class="h-prose__list">{items_html}</ul>')
+            list_items.clear()
+
+    for line in normalized.split("\n"):
+        trimmed = line.strip()
+        if not trimmed:
+            _flush_para()
+            _flush_list()
+            continue
+        bullet_m = _PROSE_BULLET_RE.match(line)
+        if bullet_m:
+            _flush_para()
+            list_items.append(bullet_m.group(1).strip())
+            continue
+        head_m = _PROSE_HEADING_RE.match(line)
+        if head_m:
+            _flush_para()
+            _flush_list()
+            blocks.append(f'<p class="h-prose__p h-prose__heading">{_format_prose_inline_html(head_m.group(1).strip())}</p>')
+            continue
+        _flush_list()
+        para_lines.append(trimmed)
+
+    _flush_para()
+    _flush_list()
+    return Markup("".join(blocks))
 SERPER_API_KEY = os.environ.get('SERPER_API_KEY')
 GROQ_API_KEY = os.environ.get('GROQ_AI_API')
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
@@ -1579,7 +1649,8 @@ def _stream_research_events(clean_question, filters, category, t_start):
 
     adapter = _load_research_adapter()
     epoch = adapter.get_research_cache_epoch()
-    cache_key = ("research", epoch, category, tuple(sorted(filters)), clean_question)
+    backend_pref = adapter.get_requested_backend()
+    cache_key = ("research", epoch, backend_pref, category, tuple(sorted(filters)), clean_question)
     cached = get_cached_response(cache_key)
     if cached:
         total_ms = _elapsed_ms()
@@ -1588,7 +1659,11 @@ def _stream_research_events(clean_question, filters, category, t_start):
         cached_telemetry = dict(cached.get("research_telemetry") or {})
         if cached_telemetry:
             cached_telemetry["meta_cached"] = True
-        logger.info("discovery_timing engine=research cached=true t_total_ms=%d", total_ms)
+        logger.info(
+            "discovery_timing engine=research retrieval_backend=%s cached=true t_total_ms=%d",
+            cached_telemetry.get("retrieval_backend", "chroma"),
+            total_ms,
+        )
         done_payload = {
             "stage": "done",
             "cached": True,
@@ -1670,7 +1745,11 @@ def _stream_research_events(clean_question, filters, category, t_start):
 
     set_cache(cache_key, summary, cards, followups=followups, research_telemetry=telemetry)
     total_ms = _elapsed_ms()
-    logger.info("discovery_timing engine=research cached=false status=ok t_total_ms=%d", total_ms)
+    logger.info(
+        "discovery_timing engine=research retrieval_backend=%s cached=false status=ok t_total_ms=%d",
+        telemetry.get("retrieval_backend", "chroma"),
+        total_ms,
+    )
 
     yield ("done", {
         "stage": "done",

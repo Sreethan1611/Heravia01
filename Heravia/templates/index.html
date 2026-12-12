@@ -309,7 +309,7 @@
                             </div>
 
                             {% else %}
-                            <div class="h-ai-response__text">{{ turn.answer }}</div>
+                            <div class="h-ai-response__text">{{ turn.answer | render_safe_prose }}</div>
                             {% endif %}
 
                             {% if turn.snippets %}

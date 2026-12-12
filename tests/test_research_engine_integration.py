@@ -1,3 +1,4 @@
+import builtins
 import json
 import os
 import sys
@@ -85,6 +86,7 @@ class ResearchEngineIntegrationTests(unittest.TestCase):
                 "HERAVIA_CHROMA_COLLECTION",
                 "HERAVIA_CHROMA_AUTO_BUILD",
                 "HERAVIA_TOOLS_JSON_PATH",
+                "HERAVIA_RESEARCH_BACKEND",
             )
         }
         self.orig_serper = main.SERPER_API_KEY
@@ -538,6 +540,112 @@ class ResearchEngineIntegrationTests(unittest.TestCase):
         self.assertIn('<div class="h-user-prompt__bubble">vector db</div>', body)
         self.assertIn('></textarea>', body)
         self.assertNotIn('>vector db</textarea>', body)
+
+    def test_simulated_render_no_chromadb_uses_lexical_bm25_and_detours(self):
+        client = main.app.test_client()
+        os.environ.pop("HERAVIA_RESEARCH_BACKEND", None)
+        os.environ.pop("HERAVIA_TOOLS_JSON_PATH", None)
+        research_adapter.reset_research_state_for_tests()
+
+        real_import = builtins.__import__
+
+        def fake_import_no_chroma(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "chromadb" or name.startswith("chromadb."):
+                raise ModuleNotFoundError("No module named 'chromadb'")
+            return real_import(name, globals, locals, fromlist, level)
+
+        # Subset of Neo4j AuraDB metadata matching real tool_ids inside Heravia/data/tools_enriched.json
+        fake_neo4j_rows = [
+            ["ollama", "Ollama", 0.0, "ACTIVE", "MIT", True, "Ollama", "Open-Source", 8, "Developer-friendly local LLM runner and server.", "ollama/ollama", 120000, ["Local Inference", "Model Serving"], ""],
+            ["llama-cpp", "llama.cpp", 0.01, "ACTIVE", "MIT", True, "ggerganov", "Open-Source", 7, "LLM inference in C/C++ with minimal setup.", "ggml-org/llama.cpp", 80000, ["LLM Inference", "Quantization"], ""],
+            ["gpt-6-luna", "GPT-6 Luna", 0.0, "ACTIVE", "Proprietary", False, "OpenAI", "Corporate", 6, "Proprietary flagship LLM reasoning model.", "", 0, ["LLM API", "Foundation Model"], "https://openai.com/api"],
+            ["agentgpt", "AgentGPT", 0.92, "ZOMBIE", "GPL-3.0", True, "Reworkd", "Open-Source", 2, "Autonomous AI agents in your browser.", "reworkd/AgentGPT", 35000, ["Autonomous Agent"], ""],
+        ]
+
+        def fake_cypher(stmt, params=None):
+            if "LIMIT 1" in stmt:
+                return {"values": [["gpt-6-luna", "GPT-6 Luna", "ACTIVE", 0.0, "Proprietary", False]]}
+            if "ALTERNATIVE_TO" in stmt and "shared_integrations" in stmt:
+                return {
+                    "values": [
+                        ["ollama", "Ollama", 0.0, "ACTIVE", "MIT", True, "Ollama", False, ["Model Serving"], ["langchain"], "ollama/ollama", ""],
+                    ]
+                }
+            return {"values": fake_neo4j_rows}
+
+        with patch.dict(sys.modules, {"chromadb": None}), \
+             patch("builtins.__import__", side_effect=fake_import_no_chroma), \
+             patch.object(research_adapter, "_run_neo4j_cypher", side_effect=fake_cypher):
+            res_resp = client.post("/api/discover", json={"question": "gpt oss", "engine": "research"})
+            events = parse_sse_response(res_resp.data)
+
+            self.assertEqual(res_resp.status_code, 200)
+            self.assertEqual([ev[0] for ev in events], ["searching", "fusing", "done"])
+            done = events[-1][1]
+            self.assertEqual(done["engine"], "research")
+            tel = done["research_telemetry"]
+            self.assertEqual(tel["retrieval_backend"], "lexical_bm25")
+            self.assertIn("zrr", tel)
+            self.assertIn("oss_ratio", tel)
+            self.assertIn("dev_entropy", tel)
+            self.assertGreater(len(done["snippets"]), 0)
+            self.assertEqual(done["snippets"][0]["research_meta"]["health_status"], "ACTIVE")
+
+            # Detour endpoint remains 100% independent of chromadb
+            detour_resp = client.post(
+                "/api/research/detour",
+                json={"tool_name": "GPT-6 Luna", "tool_id": "gpt-6-luna", "open_source_only": True},
+            )
+            self.assertEqual(detour_resp.status_code, 200)
+            self.assertEqual(detour_resp.get_json()["detours"][0]["tool_id"], "ollama")
+
+            # Explicit HERAVIA_RESEARCH_BACKEND="chroma" still errors when chromadb is missing
+            os.environ["HERAVIA_RESEARCH_BACKEND"] = "chroma"
+            research_adapter.reset_research_state_for_tests()
+            strict_resp = client.post("/api/discover", json={"question": "gpt oss", "engine": "research"})
+            strict_events = parse_sse_response(strict_resp.data)
+            self.assertEqual(strict_events[-1][0], "error")
+            self.assertIn("chromadb", strict_events[-1][1]["error"].lower())
+
+    def test_lexical_bm25_scores_exact_and_multi_field_queries(self):
+        col = research_adapter.LexicalBM25Collection(research_adapter.APP_DIR / "data" / "tools_enriched.json")
+        self.assertGreater(col.count(), 100)
+
+        vec_res = col.query(query_texts=["fast open source vector database written in Rust"], n_results=5)
+        vec_ids = vec_res["ids"][0]
+        self.assertIn("qdrant", vec_ids[:3])
+
+        gpt_res = col.query(query_texts=["gpt oss"], n_results=6)
+        self.assertEqual(len(gpt_res["ids"][0]), 6)
+        self.assertEqual(len(gpt_res["documents"][0]), 6)
+
+    def test_safe_markdown_prose_rendering_and_xss_escape(self):
+        sample = (
+            "Top picks include **GPT-OSS** with `REST` API:\n"
+            "- **Fast**: low latency\n"
+            "- <script>alert(1)</script> and **<img src=x onerror=alert(1)>**"
+        )
+        rendered = str(main.render_safe_prose_filter(sample))
+        self.assertIn("<strong>GPT-OSS</strong>", rendered)
+        self.assertIn('<code class="h-prose__code">REST</code>', rendered)
+        self.assertIn('<ul class="h-prose__list">', rendered)
+        self.assertIn("<li><strong>Fast</strong>: low latency</li>", rendered)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rendered)
+        self.assertIn("<strong>&lt;img src=x onerror=alert(1)&gt;</strong>", rendered)
+        self.assertNotIn("<script>", rendered)
+        self.assertNotIn("<img ", rendered)
+
+        # SSR GET / escapes raw XSS tags while rendering structured emphasis safely
+        client = main.app.test_client()
+        payload_answer = "Use **SafeTool** now.\n- `<script>bad</script>`\n- <img src=x onerror=1>"
+        with patch("main._run_discovery_with_telemetry", return_value=([], payload_answer, [], None)):
+            resp = client.get("/?q=safe+tool&engine=fast")
+        self.assertEqual(resp.status_code, 200)
+        html_body = resp.get_data(as_text=True)
+        self.assertIn("<strong>SafeTool</strong>", html_body)
+        self.assertIn("&lt;img src=x onerror=1&gt;", html_body)
+        self.assertNotIn("<img src=x onerror=1>", html_body)
+        self.assertNotIn("<script>bad</script>", html_body)
 
 
 if __name__ == "__main__":

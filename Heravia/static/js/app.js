@@ -207,6 +207,105 @@
     return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  const PROSE_INLINE_RE = /(\*\*[^*\n]+?\*\*|`[^`\n]+?`)/g;
+  const PROSE_BULLET_RE = /^\s{0,3}[-*]\s+(.+)$/;
+  const PROSE_HEADING_RE = /^\s{0,3}#{1,3}\s+(.+)$/;
+
+  function appendFormattedInline(parentEl, text) {
+    if (!parentEl || typeof text !== 'string' || !text) return;
+    PROSE_INLINE_RE.lastIndex = 0;
+    let lastIdx = 0;
+    let match;
+    while ((match = PROSE_INLINE_RE.exec(text)) !== null) {
+      if (match.index > lastIdx) {
+        parentEl.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+      }
+      const token = match[0];
+      if (token.length > 4 && token.startsWith('**') && token.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.textContent = token.slice(2, -2);
+        parentEl.appendChild(strong);
+      } else if (token.length > 2 && token.startsWith('`') && token.endsWith('`')) {
+        const code = document.createElement('code');
+        code.className = 'h-prose__code';
+        code.textContent = token.slice(1, -1);
+        parentEl.appendChild(code);
+      } else {
+        parentEl.appendChild(document.createTextNode(token));
+      }
+      lastIdx = PROSE_INLINE_RE.lastIndex;
+    }
+    if (lastIdx < text.length) {
+      parentEl.appendChild(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
+
+  function renderSafeProse(rawText) {
+    const container = document.createElement('div');
+    container.className = 'h-ai-response__text';
+    const normalized = String(rawText || '').replace(/\r\n?/g, '\n');
+    if (!normalized.trim()) return container;
+
+    let paraLines = [];
+    let listEl = null;
+
+    function flushPara() {
+      if (paraLines.length === 0) return;
+      const p = document.createElement('p');
+      p.className = 'h-prose__p';
+      paraLines.forEach((ln, idx) => {
+        if (idx > 0) p.appendChild(document.createElement('br'));
+        appendFormattedInline(p, ln);
+      });
+      container.appendChild(p);
+      paraLines = [];
+    }
+
+    function flushList() {
+      if (listEl) {
+        container.appendChild(listEl);
+        listEl = null;
+      }
+    }
+
+    normalized.split('\n').forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushPara();
+        flushList();
+        return;
+      }
+      const bulletMatch = PROSE_BULLET_RE.exec(line);
+      if (bulletMatch) {
+        flushPara();
+        if (!listEl) {
+          listEl = document.createElement('ul');
+          listEl.className = 'h-prose__list';
+        }
+        const li = document.createElement('li');
+        appendFormattedInline(li, bulletMatch[1].trim());
+        listEl.appendChild(li);
+        return;
+      }
+      const headingMatch = PROSE_HEADING_RE.exec(line);
+      if (headingMatch) {
+        flushPara();
+        flushList();
+        const headingP = document.createElement('p');
+        headingP.className = 'h-prose__p h-prose__heading';
+        appendFormattedInline(headingP, headingMatch[1].trim());
+        container.appendChild(headingP);
+        return;
+      }
+      flushList();
+      paraLines.push(trimmed);
+    });
+
+    flushPara();
+    flushList();
+    return container;
+  }
+
   function createSvgIcon(kind, size) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     const dim = String(size || 16);
@@ -2243,10 +2342,7 @@
           if (payload.answer === 'No search results found.') {
             pending.bodySlot.appendChild(createEmptyStateNode(requestRecoveryPayload));
           } else if (typeof payload.answer === 'string' && payload.answer.trim()) {
-            const textNode = document.createElement('div');
-            textNode.className = 'h-ai-response__text';
-            textNode.textContent = payload.answer;
-            pending.bodySlot.appendChild(textNode);
+            pending.bodySlot.appendChild(renderSafeProse(payload.answer));
           }
 
           const snippets = Array.isArray(payload.snippets) ? payload.snippets : [];

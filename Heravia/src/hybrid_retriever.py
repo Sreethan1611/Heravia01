@@ -2,9 +2,18 @@ import math
 import os
 from pathlib import Path
 from urllib.parse import urlparse
-import chromadb
 import requests
-from dotenv import load_dotenv
+
+try:
+    import chromadb
+except ImportError:
+    chromadb = None
+
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(*_args, **_kwargs):
+        return False
 
 APP_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = APP_DIR.parent
@@ -105,6 +114,8 @@ def evaluate_list(items):
 
 def get_chroma_collection(chroma_path=None, collection_name=None):
     """Open the ChromaDB collection resolved relative to APP_DIR regardless of CWD."""
+    if chromadb is None:
+        raise ImportError("chromadb is not installed")
     resolved_path = resolve_chroma_path(chroma_path)
     col_name = (
         collection_name
